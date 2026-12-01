@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States Among Nations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c1118;
+    --panel: #121924;
+    --line: #243042;
+    --ink: #e8edf3;
+    --ink-2: #a3afbf;
+    --ink-3: #6b7889;
+    --state: #8fd0ff;
+    --country: #f4f4f1;
+    --on-fill: #0f1722;
+    --accent: #ffcf5c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 Inter, system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 12px 24px; padding: 20px 24px 14px; max-width: 1200px; width: 100%; margin: 0 auto;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { margin: 4px 0 0; color: var(--ink-2); max-width: 60ch; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .legend { display: flex; gap: 14px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  button {
+    font: inherit; font-weight: 600; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer;
+  }
+  button:hover { border-color: var(--ink-3); }
+  button:focus-visible { outline: 2px solid var(--state); outline-offset: 2px; }
+  main { flex: 1; display: flex; padding: 0 24px 16px; max-width: 1200px; width: 100%; margin: 0 auto; }
+  #stage {
+    position: relative; flex: 1; min-height: 480px;
+    border: 1px solid var(--line); border-top: none; border-radius: 0 0 14px 14px;
+    background: linear-gradient(to bottom, rgba(143,208,255,0.02), rgba(143,208,255,0.05));
+    overflow: hidden; touch-action: none;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+  #tip {
+    position: absolute; pointer-events: none; z-index: 2; min-width: 180px; max-width: 260px;
+    background: rgba(18,25,36,0.96); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); opacity: 0; transition: opacity .12s;
+  }
+  #tip.on { opacity: 1; }
+  #tip .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+  #tip .name { font-weight: 700; font-size: 15px; margin: 2px 0 0; }
+  #tip .pop { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #tip .sim { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 12px; }
+  #tip .sim b { color: var(--ink); font-weight: 600; }
+  #tip .sim div { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+  .hint { position: absolute; left: 14px; top: 10px; color: var(--ink-3); font-size: 12px; pointer-events: none; }
+  footer { max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 24px 28px; color: var(--ink-3); font-size: 12px; }
+  details { margin-bottom: 10px; }
+  summary { cursor: pointer; color: var(--ink-2); }
+  table { border-collapse: collapse; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+  th, td { text-align: left; padding: 3px 18px 3px 0; border-bottom: 1px solid var(--line); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    header, main, footer { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 19px; }
+    #stage { min-height: 70vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>States among nations</h1>
+    <p class="sub">Every US state next to the countries of similar size. Circle area is proportional to population; the smallest settle first, so the pile sorts itself bottom to top.</p>
+  </div>
+  <div class="controls">
+    <div class="legend" aria-label="Legend">
+      <span><i class="sw" style="background:var(--state)"></i>US state</span>
+      <span><i class="sw" style="background:var(--country)"></i>Country</span>
+    </div>
+    <button id="shake" type="button">Shake</button>
+    <button id="reset" type="button">Drop again</button>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Physics simulation of US states and countries as circles sized by population"></canvas>
+    <div id="tip" role="status"></div>
+    <div class="hint">Hover to compare · drag to toss</div>
+  </div>
+</main>
+<footer>
+  <details>
+    <summary>View as a table</summary>
+    <table id="table"><thead><tr><th>Name</th><th>Type</th><th>Population</th></tr></thead><tbody></tbody></table>
+  </details>
+  Approximate mid-2024 figures. States: US Census Bureau, Vintage 2024. Countries: UN World Population Prospects 2024, limited to the range spanned by US states.
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
