@@ -33,17 +33,29 @@
   ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   li { border-bottom: 1px solid var(--line); }
   a {
-    display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; align-items: baseline;
-    padding: 18px 8px; margin: 0 -8px; color: inherit; text-decoration: none; border-radius: 6px;
+    display: grid; grid-template-columns: 112px 1fr auto; gap: 20px; align-items: start;
+    padding: 18px 8px; margin: 0 -8px; color: inherit; text-decoration: none; border-radius: 8px;
   }
+  .thumb {
+    width: 112px; height: 112px; border-radius: 10px; object-fit: cover; display: block;
+    background: var(--line); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .body { padding-top: 2px; }
+  .head { display: flex; align-items: baseline; gap: 10px; }
+  .note { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink); opacity: 0.8; }
+  .note time { color: var(--faint); font-variant-numeric: tabular-nums; margin-right: 6px; }
   a:hover { background: var(--hover); }
   a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .n { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .t { font-weight: 500; }
   .d { display: block; font-size: 14px; color: var(--muted); }
-  .arrow { color: var(--faint); }
+  .arrow { color: var(--faint); padding-top: 2px; }
   a:hover .arrow { color: var(--ink); }
-  @media (max-width: 520px) { a { grid-template-columns: 40px 1fr; } .arrow { display: none; } }
+  @media (max-width: 520px) {
+    a { grid-template-columns: 72px 1fr; gap: 14px; }
+    .thumb { width: 72px; height: 72px; border-radius: 8px; }
+    .arrow { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -54,16 +66,28 @@
   <div class="progress"><span>3 / 100</span><div class="bar"><i style="width: 3%"></i></div></div>
   <ol>
     <li><a href="days/001-states-among-nations/">
-      <span class="n">001</span>
-      <span><span class="t">States Among Nations</span><span class="d">US states dropped into a gravity pile with countries of the same population size.</span></span>
+      <img class="thumb" src="days/001-states-among-nations/thumb.jpg" alt="" width="112" height="112" loading="lazy">
+      <span class="body">
+        <span class="head"><span class="n">001</span><span class="t">States Among Nations</span></span>
+        <span class="d">US states dropped into a gravity pile with countries of the same population size.</span>
+        <span class="note"><time datetime="2026-11-30">11/30</time>Inspired by a comparison made by my old North America IR professor, to help people understand the geopolitical significance of US states.</span>
+      </span>
       <span class="arrow">→</span></a></li>
     <li><a href="days/002-good-dog-big-world/">
-      <span class="n">002</span>
-      <span><span class="t">Good Dog, Big World</span><span class="d">Everyone has become sheep. Herd states, provinces and countries into flocks that match a target.</span></span>
+      <img class="thumb" src="days/002-good-dog-big-world/thumb.jpg" alt="" width="112" height="112" loading="lazy">
+      <span class="body">
+        <span class="head"><span class="n">002</span><span class="t">Good Dog, Big World</span></span>
+        <span class="d">Everyone has become sheep. Herd states, provinces and countries into flocks that match a target.</span>
+        <span class="note"><time datetime="2026-12-01">12/1</time>Expanding on the state-country comparison but adding the persuasive design concept of obfuscation. I&rsquo;m inspired by helping people learn serious concepts via delightful play.</span>
+      </span>
       <span class="arrow">→</span></a></li>
     <li><a href="days/003-austin-coffee/">
-      <span class="n">003</span>
-      <span><span class="t">Austin, Around the Clock</span><span class="d">Every Austin coffee shop across a week. Scrub the clock and watch the open ones light up after dark.</span></span>
+      <img class="thumb" src="days/003-austin-coffee/thumb.jpg" alt="" width="112" height="112" loading="lazy">
+      <span class="body">
+        <span class="head"><span class="n">003</span><span class="t">Austin, Around the Clock</span></span>
+        <span class="d">Every Austin coffee shop across a week. Scrub the clock and watch the open ones light up after dark.</span>
+        <span class="note"><time datetime="2026-12-02">12/2</time>I go to coffeeshops in Austin a lot -- perhaps too often. Seeing when they&rsquo;re open is helpful for planning my daily caffeine fix :)</span>
+      </span>
       <span class="arrow">→</span></a></li>
   </ol>
 </main>
