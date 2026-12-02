@@ -133,7 +133,7 @@
     mode = mode === "intro" ? "intro" : "play";
   }
   function measureHud() {
-    TOP = document.querySelector(".hud").getBoundingClientRect().bottom - 4;
+    TOP = document.querySelector(".hud").getBoundingClientRect().bottom - stage.getBoundingClientRect().top - 4;
   }
 
   function place(f, n) {

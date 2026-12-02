@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Austin, Around the Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2b2520; --muted: #7a6f63; --faint: #a89d8f;
+    --panel: rgba(255, 252, 246, 0.86); --panel-solid: #fffcf6; --line: rgba(60, 45, 30, 0.12);
+    --accent: #c9722f; --open: #e9a23b; --shadow: 0 8px 28px rgba(40, 30, 20, 0.16);
+  }
+  :root.night {
+    --ink: #eef1f8; --muted: #9aa5bd; --faint: #66718a;
+    --panel: rgba(14, 20, 36, 0.82); --panel-solid: #0f1628; --line: rgba(160, 180, 220, 0.14);
+    --accent: #ffc766; --open: #ffc766; --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font: 400 14px/1.45 Figtree, system-ui, -apple-system, sans-serif; color: var(--ink);
+    background: #0b1121; -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: var(--dvnav-h, 0px) 0 0 0; -webkit-user-select: none; user-select: none; }
+  #card { -webkit-user-select: text; user-select: text; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #map.dragging { cursor: grabbing; }
+  #map.over { cursor: pointer; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    transition: background 0.6s, color 0.6s, border-color 0.6s;
+  }
+
+  /* clock */
+  #clock { position: absolute; top: 16px; left: 16px; padding: 14px 18px 14px; min-width: 228px; z-index: 2; }
+  #clock h1 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  #day { font-size: 15px; font-weight: 500; color: var(--muted); }
+  #time { font-size: 38px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  #sun { margin-top: 6px; font-size: 12px; color: var(--muted); display: flex; gap: 12px; }
+  #sun span { display: inline-flex; align-items: center; gap: 5px; }
+  #count { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  #count b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* legend */
+  #legend { position: absolute; top: 16px; right: 16px; padding: 10px 14px; z-index: 2; font-size: 12px; color: var(--muted); display: grid; gap: 6px; }
+  #legend .row { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 14px; height: 14px; border-radius: 4.5px; flex: none; }
+  .sw.open { background: #fffaf0; border: 1.5px solid #4a3426; }
+  :root.night .sw.open { background: #ffd98a; border-color: #ffd98a; box-shadow: 0 0 10px rgba(255, 196, 100, 0.7); }
+  .sw.closed { width: 8px; height: 8px; margin: 0 3px; border-radius: 2.5px; background: #d3cabb; }
+  :root.night .sw.closed { background: #1f2a44; outline: 1px solid #33405e; }
+  .sw.unknown { width: 7px; height: 7px; margin: 0 3.5px; border-radius: 50%; border: 1.3px solid #a99f90; }
+  :root.night .sw.unknown { border-color: #4a5672; }
+  #legend label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  #legend input { margin: 0; accent-color: var(--accent); }
+
+  /* time bar */
+  #bar {
+    position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 10px 14px 10px 10px;
+  }
+  .btn {
+    font: 600 13px/1 Figtree, system-ui, sans-serif; color: var(--ink); background: transparent;
+    border: 1px solid var(--line); border-radius: 10px; height: 36px; padding: 0 12px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s, border-color 0.2s;
+  }
+  .btn:hover { background: var(--line); }
+  .btn:focus-visible, #track:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #play { width: 40px; height: 40px; padding: 0; border-radius: 12px; }
+  #play svg { width: 14px; height: 14px; fill: currentColor; }
+  #track { position: relative; height: 44px; cursor: pointer; touch-action: none; border-radius: 8px; }
+  #band { position: absolute; left: 0; right: 0; top: 0; height: 22px; width: 100%; border-radius: 7px; display: block; }
+  #days { position: absolute; left: 0; right: 0; top: 26px; height: 16px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  #days span { position: absolute; transform: translateX(-50%); white-space: nowrap; transition: color 0.2s; }
+  #days span.on { color: var(--ink); }
+  #days small { font-weight: 500; color: var(--faint); margin-left: 4px; }
+  #thumb {
+    position: absolute; top: -4px; width: 4px; height: 30px; margin-left: -2px; border-radius: 3px;
+    background: var(--ink); box-shadow: 0 0 0 2px var(--panel-solid); pointer-events: none;
+  }
+  #nowmark { position: absolute; top: -9px; width: 0; height: 0; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--accent); pointer-events: none; }
+  #nowbtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+  /* hover tag */
+  #tag {
+    position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, -100%);
+    padding: 6px 10px; border-radius: 9px; white-space: nowrap; font-size: 13px; font-weight: 600;
+    background: var(--panel-solid); color: var(--ink); box-shadow: var(--shadow); border: 1px solid var(--line);
+  }
+  #tag small { display: block; font-weight: 500; font-size: 11.5px; color: var(--muted); }
+  #tag[hidden], #card[hidden] { display: none; }
+
+  /* info card */
+  #card { position: absolute; z-index: 4; width: 300px; max-height: calc(100% - 32px); overflow: auto; padding: 16px 16px 14px; }
+  #card .x {
+    position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 8px; border: 0;
+    background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  #card .x:hover { background: var(--line); color: var(--ink); }
+  #card h2 { margin: 0 32px 0 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+  #card .branch { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  #card .status { display: flex; align-items: center; gap: 7px; margin: 10px 0 2px; font-size: 13px; font-weight: 600; }
+  #card .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  #card .status.open .dot { background: var(--open); box-shadow: 0 0 0 3px color-mix(in srgb, var(--open) 30%, transparent); }
+  #card .status span { color: var(--muted); font-weight: 500; }
+  #card h3 { margin: 14px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  #card table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  #card td { padding: 2px 0; vertical-align: top; }
+  #card td:first-child { width: 44px; color: var(--muted); }
+  #card tr.on td { color: var(--ink); font-weight: 600; }
+  #card .closedday { color: var(--faint); }
+  #card .addr { font-size: 13px; }
+  #card .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  #card .chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink); }
+  #card .chip.no { color: var(--muted); }
+  #card .links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+  #card a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  #card a:hover { text-decoration: underline; }
+  #card .gmaps {
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; height: 40px; border-radius: 11px;
+    background: var(--ink); color: var(--panel-solid); font-weight: 600; font-size: 14px; text-decoration: none;
+  }
+  #card .gmaps:hover { text-decoration: none; opacity: 0.9; }
+  #card .src { margin-top: 10px; font-size: 11.5px; color: var(--faint); }
+  #card .src a { color: inherit; text-decoration: underline; font-weight: 400; }
+
+  #credit { position: absolute; right: 18px; bottom: 92px; z-index: 1; font-size: 11px; color: var(--muted); text-shadow: 0 0 6px var(--panel-solid); }
+  #credit a { color: inherit; }
+
+  @media (max-width: 700px) {
+    #clock { top: 10px; left: 10px; min-width: 0; padding: 10px 14px; }
+    #time { font-size: 28px; }
+    #clock h1 { display: none; }
+    #legend { top: 10px; right: 10px; }
+    #legend .hide-sm { display: none; }
+    #bar { left: 8px; right: 8px; bottom: 8px; gap: 10px; }
+    #nowbtn .label { display: none; }
+    #days small { display: none; }
+    #card { left: 8px !important; right: 8px; top: auto !important; bottom: 84px; width: auto; max-height: 60%; }
+    #credit { bottom: 84px; right: 10px; }
+  }
+</style>
+</head>
+<body>
+<script src="../../shared/nav.js"></script>
+<div id="stage">
+  <canvas id="map" aria-label="Map of Austin coffee shops. Open shops are large and, at night, lit; closed shops are small."></canvas>
+
+  <section id="clock" class="panel" aria-live="polite">
+    <h1>Austin coffee, around the clock</h1>
+    <div id="day">Tuesday</div>
+    <div id="time">7:00 AM</div>
+    <div id="sun"><span>☀︎ <b id="rise">—</b></span><span>☾ <b id="set">—</b></span></div>
+    <div id="count"><b id="nopen">0</b> of <b id="nknown">0</b> with listed hours are open</div>
+  </section>
+
+  <section id="legend" class="panel">
+    <div class="row"><i class="sw open"></i>Open</div>
+    <div class="row"><i class="sw closed"></i>Closed</div>
+    <label class="row"><input type="checkbox" id="showunknown" checked><i class="sw unknown"></i><span>Hours not listed <span class="hide-sm" id="nunknown"></span></span></label>
+  </section>
+
+  <div id="tag" hidden></div>
+  <article id="card" class="panel" hidden aria-live="polite"></article>
+
+  <div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Sun times <a href="https://open-meteo.com/" target="_blank" rel="noopener" id="suncredit">Open-Meteo</a></div>
+
+  <section id="bar" class="panel">
+    <button class="btn" id="play" aria-label="Play"><svg viewBox="0 0 14 14" id="playicon"><path d="M3 1.5v11l9.5-5.5z"/></svg></button>
+    <div id="track" role="slider" tabindex="0" aria-label="Time of week" aria-valuemin="0" aria-valuemax="10079">
+      <canvas id="band"></canvas>
+      <div id="days"></div>
+      <div id="nowmark" title="Now"></div>
+      <div id="thumb"></div>
+    </div>
+    <button class="btn" id="nowbtn" aria-pressed="true"><span>●</span><span class="label">Now</span></button>
+  </section>
+</div>
+
+<script src="basemap.js"></script>
+<script src="cafes.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
