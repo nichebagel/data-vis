@@ -15,7 +15,21 @@ index.html            gallery of every day
 days/NNN-slug/        one folder per visualization, each with its own index.html
 shared/data/          datasets reused across days (e.g. world.js populations)
 shared/nav.js         top bar on every day page (gallery, previous, next); add each new day to its list
+tools/thumbs.mjs      captures each day's square gallery thumbnail (days/NNN-slug/thumb.jpg)
 ```
+
+## Adding a day
+
+1. Make `days/NNN-slug/index.html` and include `<script src="../../shared/nav.js"></script>` first thing in `<body>`.
+2. Add the day to the list in `shared/nav.js` and to the gallery in `index.html`.
+3. Add an entry to `SHOTS` in `tools/thumbs.mjs`, then, with the local server running:
+
+```bash
+cd tools && npm install && cd ..
+node tools/thumbs.mjs NNN
+```
+
+The script drives your installed Chrome through puppeteer-core and resizes with macOS `sips`. Set `CHROME=` if Chrome lives somewhere else.
 
 Each day is self-contained static HTML/JS, so the whole repo deploys as one static site. A day that later needs a build step (Vite, Svelte, etc.) can keep its source in its folder and build into it, or move to its own deployment and be linked from the gallery.
 

@@ -1,0 +1,97 @@
+// Captures the square gallery thumbnail for each day: days/NNN-slug/thumb.jpg (480px JPEG).
+//
+//   cd tools && npm install        # once; puppeteer-core drives your installed Chrome
+//   python3 -m http.server 5173    # from the repo root, in another terminal
+//   node tools/thumbs.mjs          # every day listed below
+//   node tools/thumbs.mjs 003      # just one
+//
+// Set CHROME=/path/to/chrome if Chrome isn't in /Applications.
+// To add a day: add an entry to SHOTS. `prep` runs in the page, hides any UI you
+// don't want in the thumbnail, and returns the square to capture (CSS pixels).
+import puppeteer from "puppeteer-core";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const BASE = process.env.BASE || "http://localhost:5173";
+const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const SIZE = 480;
+
+// helpers shared by the prep functions (serialised into the page)
+const HELPERS = `
+  window.__thumb = {
+    hide: (...sels) => sels.forEach((s) => document.querySelectorAll(s).forEach((el) => (el.style.visibility = "hidden"))),
+    wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+    square(el, align = "center") {
+      const r = document.querySelector(el).getBoundingClientRect(), s = Math.min(r.width, r.height);
+      const y = align === "bottom" ? r.bottom - s : align === "top" ? r.top : r.top + (r.height - s) / 2;
+      return { x: r.left + (r.width - s) / 2, y, width: s, height: s };
+    },
+  };`;
+
+const SHOTS = {
+  "001-states-among-nations": {
+    viewport: [800, 840],
+    prep: async () => {
+      const T = window.__thumb;
+      T.hide(".dvnav", ".hint");
+      await T.wait(1500); // let the first resize settle before running the physics
+      window.__viz.fastForward(1600);
+      await T.wait(300);
+      return T.square("#stage", "bottom");
+    },
+  },
+  "002-good-dog-big-world": {
+    viewport: [840, 840],
+    prep: async () => {
+      const T = window.__thumb;
+      document.getElementById("intro").hidden = true;
+      T.hide(".dvnav", ".tips", ".corner");
+      window.__game.ff(240);
+      await T.wait(400);
+      return T.square("#stage", "top");
+    },
+  },
+  "003-austin-coffee": {
+    viewport: [800, 840],
+    prep: async () => {
+      const T = window.__thumb;
+      T.hide(".dvnav", "#clock", "#legend", "#bar", "#credit");
+      window.__coffee.setT(3 * 1440 + 19 * 60 + 45); // Wednesday 7:45 PM
+      const r = document.getElementById("stage").getBoundingClientRect();
+      window.__coffee.zoomAt(r.width / 2, r.height * 0.52, 1.5);
+      await T.wait(1500);
+      return T.square("#stage");
+    },
+  },
+};
+
+const only = process.argv.slice(2);
+const slugs = Object.keys(SHOTS).filter((s) => !only.length || only.some((o) => s.startsWith(o)));
+if (!slugs.length) { console.error("No matching day in SHOTS:", only.join(" ")); process.exit(1); }
+
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--hide-scrollbars"] });
+try {
+  for (const slug of slugs) {
+    const { viewport: [w, h], prep } = SHOTS[slug];
+    const page = await browser.newPage();
+    await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
+    await page.goto(`${BASE}/days/${slug}/`, { waitUntil: "networkidle0" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(HELPERS);
+    const clip = await page.evaluate(prep);
+    await new Promise((r) => setTimeout(r, 800));
+    const png = path.join(ROOT, "days", slug, "thumb.png");
+    const jpg = path.join(ROOT, "days", slug, "thumb.jpg");
+    await page.screenshot({ path: png, clip });
+    await page.close();
+    // macOS sips does the resize and JPEG encode; no extra image library needed
+    execFileSync("sips", ["-Z", String(SIZE), "-s", "format", "jpeg", "-s", "formatOptions", "82", png, "--out", jpg], { stdio: "ignore" });
+    fs.unlinkSync(png);
+    console.log("✓", slug);
+  }
+} finally {
+  await browser.close();
+}
