@@ -66,6 +66,15 @@ const SHOTS = {
       return T.square("#stage");
     },
   },
+  "004-genre-tree": {
+    viewport: [900, 940],
+    prep: async () => {
+      const T = window.__thumb;
+      T.hide(".dvnav", "#intro", "#zoom", "#credit");
+      await T.wait(600);
+      return T.square("#stage");
+    },
+  },
 };
 
 const only = process.argv.slice(2);

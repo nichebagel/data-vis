@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roots &amp; Branches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Look: an 80s science slide on a projector. Near-black blue stock, film grain, warm off-white
+     type, marks that glow and split slightly into red / blue at the edges. Dark only, by design. */
+  :root {
+    color-scheme: dark;
+    --surface: #040406; --panel: rgba(10, 12, 18, 0.78); --line: rgba(226, 216, 190, 0.13);
+    --ink: #ece3cc; --muted: #a39c8a; --faint: #5b5a55; --link: rgba(236, 227, 204, 0.16);
+    --accent: #e8b04a; --accent-soft: rgba(232, 176, 74, 0.18); --halo: #040406; --hot: #fff6dc;
+    --serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    /* family hues: validated for CVD against this surface (dataviz validate_palette, circular adjacency) */
+    --c0: #b55422; --c1: #00b1cc; --c2: #b84c56; --c3: #00b6a4; --c4: #ae4d80; --c5: #41b475; --c6: #9a55a5; --c7: #82ab44; --c8: #7b61bd; --c9: #af9c12; --c10: #4e6fc6; --c11: #cf8b1c; --c12: #007dbd;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font: 400 15px/1.45 var(--serif); color: var(--ink); background: var(--surface); -webkit-font-smoothing: antialiased; }
+  #stage { position: fixed; inset: var(--dvnav-h, 0px) 0 0 0; -webkit-user-select: none; user-select: none; overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 50%, rgba(22, 28, 52, 0.45), transparent 70%),
+      radial-gradient(ellipse 40% 70% at 0% 60%, rgba(120, 70, 20, 0.10), transparent 70%),
+      radial-gradient(ellipse 35% 60% at 100% 30%, rgba(20, 70, 110, 0.10), transparent 70%),
+      var(--surface); }
+  /* projector vignette + film grain, above the chart, never catching the pointer */
+  #stage::before, #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  #stage::before { background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
+  #stage::after { inset: -50%; opacity: 0.16; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.82  0 0 0 0 0.9  0 0 0 1.6 -0.55'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain 0.6s steps(5) infinite; }
+  @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); }
+    60% { transform: translate(-4%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
+  @media (prefers-reduced-motion: reduce) { #stage::after { animation: none; } }
+  #chart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #chart.dragging { cursor: grabbing; }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 2; }
+  .string { fill: none; stroke-width: 1.4; stroke-opacity: 0.95; }
+  .ring { fill: none; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ring 0.65s ease-out forwards; }
+  @keyframes ring { from { transform: scale(1); opacity: 0.95; } to { transform: scale(3.6); opacity: 0; } }
+  #lit { filter: url(#chroma); }
+
+  /* chart marks */
+  .lk { fill: none; stroke-width: 1; stroke-opacity: 0.55; transition: stroke-opacity 0.15s, opacity 0.15s; }
+  .xl { fill: none; stroke: #9fb4ff; stroke-opacity: 0.05; stroke-width: 1; pointer-events: none; }
+  .hl { fill: none; stroke-width: 1.5; stroke-opacity: 0.9; pointer-events: none; }
+  .beam path { fill: none; stroke-linecap: round; pointer-events: none; }
+  .beam path.core { stroke: color-mix(in oklab, var(--bc) 45%, var(--hot)); }
+  .arc { fill: none; stroke-width: 5; stroke-linecap: butt; }
+  .nd { stroke: var(--surface); stroke-width: 2; paint-order: stroke; }
+  .lf { stroke: var(--surface); stroke-width: 1.5; paint-order: stroke; }
+  text { fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: 3px; stroke-linejoin: round; }
+  .t-fam { font-family: var(--serif); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+  .t-sub { font-family: var(--serif); font-size: 12.5px; font-weight: 500; }
+  .t-art { font-family: var(--mono); font-size: 9px; fill: var(--muted); letter-spacing: 0.02em; }
+  .hit { fill: transparent; cursor: pointer; }
+  g.it { cursor: pointer; }
+
+  /* focus states: dim everything, then lift what's related */
+  svg.focus .lk { stroke-opacity: 0.12; }
+  svg.focus .arc, svg.focus .nd { opacity: 0.3; }
+  svg.focus .t-art, svg.focus .t-sub, svg.focus .t-fam, svg.focus .lf { opacity: 0.25; }
+  svg.focus .xl { stroke-opacity: 0.02; }
+  svg.focus .on { opacity: 1 !important; }
+  svg.focus .lk.on { stroke-opacity: 1; stroke-width: 1.5; }
+  .nd.on, .lf.on { stroke: var(--ink); stroke-width: 1.5; paint-order: normal; }
+  text.on { fill: var(--ink); }
+  .t-sub.on, .t-fam.on { font-weight: 600; }
+  .t-art.on { font-weight: 500; }
+  text.self { fill: var(--hot); }
+  .t-art.self { font-size: 10.5px; }
+
+  /* panels: projected captions more than app cards */
+  .panel { position: absolute; background: rgba(4, 4, 6, 0.72); border: 1px solid var(--line); border-radius: 2px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); z-index: 5; }
+  .cap { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  #intro { top: 16px; left: 16px; width: 300px; padding: 16px 18px; }
+  #intro .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #intro h1 { margin: 0; font-size: 27px; font-weight: 400; line-height: 1.05; letter-spacing: 0.01em; text-shadow: 0 0 14px rgba(255, 220, 160, 0.25); }
+  #intro h1 small { display: block; margin-bottom: 4px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); text-shadow: none; }
+  #intro .body { margin-top: 10px; }
+  #fold { flex: none; align-self: flex-start; width: 28px; height: 28px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--muted);
+    font: 400 15px/1 var(--mono); cursor: pointer; }
+  #fold:hover { border-color: var(--line); color: var(--ink); }
+  #intro.collapsed { width: auto; padding: 8px 8px 8px 14px; }
+  #intro.collapsed h1 { font-size: 18px; }
+  #intro.collapsed h1 small { display: none; }
+  #intro.collapsed .hd { align-items: center; }
+  #intro.collapsed #fold { align-self: center; }
+  #intro.collapsed .body { display: none; }
+  .fams { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; margin: 6px 0 14px; }
+  .fams button { display: flex; align-items: center; gap: 8px; font: 400 14px/1.3 var(--serif); color: var(--ink); background: none;
+    border: 0; padding: 2px 4px; margin-left: -4px; border-radius: 2px; cursor: pointer; text-align: left; }
+  .fams button:hover { background: rgba(236, 227, 204, 0.07); }
+  .fams i { flex: none; width: 14px; height: 3px; box-shadow: 0 0 6px currentColor; }
+  #intro p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; line-height: 1.4; }
+  #intro p:last-child { margin-bottom: 0; }
+  .key { display: flex; align-items: center; gap: 10px; }
+  .key svg { flex: none; }
+  #find { width: 100%; margin-top: 4px; font: 400 12px var(--mono); letter-spacing: 0.04em; color: var(--ink); background: transparent;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 7px 0; outline: none; }
+  #find::placeholder { color: var(--faint); }
+  #find:focus { border-color: var(--accent); }
+
+  #card { top: 16px; right: 16px; width: 300px; padding: 16px 18px; display: none; -webkit-user-select: text; user-select: text; }
+  #card.show { display: block; }
+  #card .x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 1px solid transparent; border-radius: 2px; background: transparent;
+    color: var(--muted); font: 400 16px/1 var(--mono); cursor: pointer; }
+  #card .x:hover { border-color: var(--line); color: var(--ink); }
+  #card h2 { margin: 0 30px 4px 0; font-size: 24px; font-weight: 400; line-height: 1.1; text-shadow: 0 0 14px rgba(255, 220, 160, 0.22); }
+  #card .d { color: var(--muted); font-size: 14px; font-style: italic; margin-bottom: 12px; }
+  #card .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+  #card .row span:first-child { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  #card .row span:last-child { text-align: right; }
+  #card .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 14px 0 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 400 13.5px/1.2 var(--serif); border: 1px solid var(--line); background: transparent; color: var(--ink);
+    border-radius: 2px; padding: 3px 8px; cursor: pointer; }
+  .chip.home { border-color: var(--muted); }
+  .chip i { display: inline-block; width: 10px; height: 3px; vertical-align: middle; margin: -2px 7px 0 0; }
+  .chip:hover { background: rgba(236, 227, 204, 0.07); }
+  #card a.wp { display: inline-block; margin-top: 16px; font: 400 10.5px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); text-decoration: none; }
+  #card a.wp:hover { text-decoration: underline; }
+
+  #tip { position: absolute; pointer-events: none; padding: 5px 10px; font-size: 14px; border-radius: 2px; white-space: nowrap;
+    background: rgba(4, 4, 6, 0.85); border: 1px solid var(--line); display: none; z-index: 6; }
+  #tip b { font-weight: 500; }
+  #tip span { color: var(--muted); font-style: italic; }
+  #credit { position: absolute; left: 16px; bottom: 12px; z-index: 5; font: 400 9.5px var(--mono); letter-spacing: 0.08em; color: var(--faint); }
+  #credit a { color: inherit; }
+  #zoom { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 6px; z-index: 5; }
+  #zoom button { width: 32px; height: 32px; font: 400 15px/1 var(--mono); color: var(--ink); background: rgba(4, 4, 6, 0.72);
+    border: 1px solid var(--line); border-radius: 2px; cursor: pointer; }
+  #zoom button:hover { border-color: var(--muted); }
+  #zoom button.off { color: var(--faint); }
+
+  @media (max-width: 760px) {
+    #intro { right: 16px; width: auto; padding: 12px 14px; }
+    #intro.collapsed { right: auto; }
+    #intro .more { display: none; }
+    #card { top: auto; bottom: 0; left: 0; right: 0; width: auto; border-radius: 0; max-height: 60%; overflow: auto; }
+    #credit { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="../../shared/nav.js"></script>
+<div id="stage">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- projector glow: a soft bloom under the marks, plus a slight red/blue split at their edges -->
+      <filter id="chroma" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="wide"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="near"/>
+        <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+        <feOffset in="r" dx="-0.9" dy="0.2" result="r2"/>
+        <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+        <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+        <feOffset in="b" dx="0.9" dy="-0.2" result="b2"/>
+        <feBlend in="r2" in2="g" mode="screen" result="rg"/>
+        <feBlend in="rg" in2="b2" mode="screen" result="split"/>
+        <feComponentTransfer in="wide" result="wide2"><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+        <feComponentTransfer in="near" result="near2"><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+        <feMerge><feMergeNode in="wide2"/><feMergeNode in="near2"/><feMergeNode in="split"/></feMerge>
+      </filter>
+    </defs>
+  </svg>
+  <svg id="fx" aria-hidden="true"></svg>
+  <svg id="chart" aria-label="Radial chart of music genres, grouped into colour-coded families, and their artists"></svg>
+
+  <div id="intro" class="panel">
+    <div class="hd"><h1><small>Fig. 004 · Music genres</small>Roots &amp; Branches</h1><button id="fold" aria-expanded="true" aria-controls="introBody" title="Hide legend">–</button></div>
+    <div class="body" id="introBody">
+      <p>Sixty-five genres in thirteen colour-coded families, with the most-read musicians in each. Every artist sits under one genre, but most are filed under several.</p>
+      <div class="fams" id="fams"></div>
+      <p class="more">Hover an artist to trace their other genres across the circle; hover a genre to see everyone tagged with it. Click to keep it in focus. Scroll or pinch to zoom: more artists appear as the circle grows.</p>
+      <div class="key cap more">
+        <svg width="46" height="14" aria-hidden="true"><circle cx="4" cy="7" r="2" fill="var(--ink)"/><circle cx="16" cy="7" r="3.5" fill="var(--ink)"/><circle cx="34" cy="7" r="6" fill="var(--ink)"/></svg>
+        Dot size: Wikipedia readers, past 12 months
+      </div>
+      <p style="margin-top:12px"><input id="find" list="names" placeholder="Find an artist…" autocomplete="off" spellcheck="false"></p>
+      <datalist id="names"></datalist>
+    </div>
+  </div>
+
+  <div id="card" class="panel" role="dialog" aria-live="polite"></div>
+  <div id="tip"></div>
+  <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Reset view">⤢</button><button id="snd" aria-label="Sound"></button></div>
+  <div id="credit">Genres &amp; artists: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0) · Popularity: English Wikipedia pageviews, <span id="window"></span></div>
+</div>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

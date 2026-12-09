@@ -7,6 +7,7 @@ A personal challenge: one interactive data visualization a day for 100 days.
 | 001 | [States Among Nations](days/001-states-among-nations/) | US states and similarly sized countries as circles in a gravity pile (Matter.js). |
 | 002 | [Good Dog, Big World](days/002-good-dog-big-world/) | A herding game: everyone is a sheep, and you merge flocks to match a target population. |
 | 003 | [Austin, Around the Clock](days/003-austin-coffee/) | Austin coffee shops on a hand-drawn vector map. Scrub through a week; open shops grow, and light up at night. |
+| 004 | [Roots & Branches](days/004-genre-tree/) | A ring of 65 genres in 13 colour-coded families, fanning out to their most-read artists. Hover an artist to trace every other genre they are filed under. |
 
 ## Layout
 
@@ -54,3 +55,5 @@ npm install
 TZ=America/Chicago node build-cafes.mjs
 python3 build-basemap.py
 ```
+
+Day 004 uses Wikidata (CC0) for genres and each artist's genre tags, and English Wikipedia pageviews (Wikimedia REST API, Dec 2025 to Nov 2026) for popularity. The genres and their families are hand-picked; artists are performers with an English Wikipedia article, chosen by how many Wikipedias cover them, then placed once under the genre where they rank highest. Wikidata genre tags are community-edited and uneven. To refresh: `rm -rf days/004-genre-tree/raw && node days/004-genre-tree/tools/build.mjs`.
