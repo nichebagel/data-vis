@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votes to Seats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  /* Look: a newsroom results page. White paper, black type, heavy grotesque headlines,
+     flat party colours with no gradients or glow, thin black rules. */
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --ink: #121212; --muted: #5c5c5c; --faint: #c9c9c9;
+    --sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Source Serif 4", Georgia, serif;
+    /* parties: validated against white (dataviz validate_palette, all pairs, light mode) */
+    --dem: #1f5fbf; --rep: #d52b1e; --oth: #e8a400; --und: #9a9a9a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 400 15px/1.45 var(--sans); color: var(--ink); background: var(--surface); -webkit-font-smoothing: antialiased; }
+  main { display: grid; grid-template-columns: 360px minmax(0, 1fr); height: calc(100vh - var(--dvnav-h, 0px)); min-height: 640px; }
+
+  #story { padding: 28px 28px 20px 32px; border-right: 1px solid var(--faint); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+  .kicker { font: 800 12px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font: 900 36px/1.02 var(--sans); letter-spacing: -0.02em; margin: 8px 0 0; text-wrap: balance; }
+  .dek { font: 400 17px/1.42 var(--serif); margin: 0; color: #2a2a2a; }
+  #topline { border-top: 3px solid var(--ink); padding-top: 12px; }
+  .lbl { font: 700 12px var(--sans); color: var(--muted); margin-bottom: 4px; }
+  .bar { display: flex; height: 28px; gap: 2px; }
+  .bar + .lbl { margin-top: 10px; }
+  .bar span { display: flex; align-items: center; padding: 0 8px; color: #fff; font: 800 13px var(--sans); min-width: 0; }
+  .bar span.O, .bar span.U { padding: 0; }
+  .bar span.R { justify-content: flex-end; }
+
+  .D { background: var(--dem); fill: var(--dem); } .R { background: var(--rep); fill: var(--rep); }
+  .O { background: var(--oth); fill: var(--oth); } .U { background: var(--und); fill: var(--und); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 500 12px var(--sans); margin-top: 10px; }
+  .key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+
+  .how { margin: 0; padding: 0; list-style: none; font: 400 14px/1.42 var(--serif); color: #333; display: grid; gap: 10px; }
+  .how li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; }
+  .how b { font-family: var(--sans); font-size: 13px; color: var(--ink); }
+  .how svg { width: 34px; height: 40px; display: block; }
+  .credit { margin-top: auto; font: 400 11px/1.45 var(--sans); color: var(--muted); border-top: 1px solid var(--faint); padding-top: 10px; }
+  .credit a { color: inherit; }
+
+  #stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+  #plot { position: relative; min-height: 0; }
+  #chart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; font-family: var(--sans); -webkit-user-select: none; user-select: none; }
+  .m { transition: opacity 0.12s; }
+  .edge { stroke: var(--surface); stroke-width: 1; }
+  .focus .m { opacity: 0.1; }
+  .focus .m.on { opacity: 1; }
+  .name { fill: var(--ink); font-weight: 500; }
+  .focus .name { opacity: 0.35; }
+  .name.on { font-weight: 800; }
+  .lead { stroke: var(--faint); fill: none; }
+  .lead.on { stroke: var(--ink); }
+  .hit { fill: transparent; }
+  .hub { pointer-events: none; }
+  .num { font-weight: 900; letter-spacing: -0.03em; } .tD { fill: var(--dem); } .tR { fill: var(--rep); }
+  .htitle { font-weight: 800; fill: var(--ink); } .hlab { font-weight: 500; fill: var(--muted); }
+
+  #strip { border-top: 1px solid var(--faint); padding: 14px 28px 16px; }
+  #shead { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
+  #shead h2 { font: 900 20px/1.1 var(--sans); letter-spacing: -0.01em; margin: 0 auto 0 0; }
+  #ssay { font: 400 15px/1.35 var(--serif); margin: 0; flex: 1 0 100%; order: 1; }
+  #shead select, #clear { font: 500 13px var(--sans); color: var(--ink); background: #fff; border: 1.5px solid var(--ink); border-radius: 0; padding: 5px 8px; cursor: pointer; }
+  #bars { --n: 38; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 30px)); gap: 2px; margin-top: 12px; position: relative; }
+  .dist { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 5px; }
+  .col { position: relative; width: 100%; height: 92px; background: #f1f1f1; display: flex; flex-direction: column; gap: 1px; }
+  .col i { display: block; flex: none; min-height: 0; flex-shrink: 1; }
+  .col::after { content: ""; position: absolute; left: -2px; right: 0; top: 50%; border-top: 1.5px solid #fff; } /* half the vote */
+  .col.one::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,0.5) 0 2px, transparent 2px 6px); }
+  .dist b { width: min(11px, 90%); aspect-ratio: 1; border-radius: 50%; }
+  .dist span { font: 500 10px/1 var(--sans); color: var(--muted); white-space: nowrap; }
+  #sfoot { font: 400 12px/1.4 var(--sans); color: var(--muted); margin: 8px 0 0; min-height: 34px; }
+
+  #tip { position: fixed; z-index: 1100; pointer-events: none; background: var(--ink); color: #fff; padding: 8px 10px; font: 500 12px/1.4 var(--sans); max-width: 260px; }
+  #tip b, #tip span, #tip em { display: block; font-style: normal; } #tip b { font-weight: 800; }
+  #tip i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1px solid #fff; } #tip em { color: #d0d0d0; margin-top: 3px; }
+
+  @media (max-width: 900px) {
+    main { display: flex; flex-direction: column; height: auto; min-height: 0; }
+    #story, #stage { display: contents; }
+    #story > *, #strip { margin: 0 18px; }
+    main { gap: 16px; padding: 20px 0 28px; }
+    h1 { font-size: 33px; }
+    #intro { order: 1; } .dek { order: 2; } #plot { order: 3; height: calc(50vw + 14px); margin: 4px 0; }
+    #strip { order: 4; padding: 14px 0 0; } #nation { order: 5; } .how { order: 6; } .credit { order: 7; }
+    .dist span { font-size: 8px; }
+    .many .dist span { display: none; }
+  }
+</style>
+</head>
+<body>
+<script src="../../shared/nav.js"></script>
+<main>
+  <section id="story">
+    <div id="intro">
+      <div class="kicker">2026 midterms, U.S. House</div>
+      <h1>Every state is mixed. Its House seats often aren&rsquo;t.</h1>
+    </div>
+    <p class="dek">In November, people in every state voted for both parties. But each district sends just one person to Congress. In <span id="swept">11 of the 44</span> states with more than one seat, a single party won them all.</p>
+    <div id="nation">
+      <div id="topline"></div>
+      <div class="key"><span><i class="D"></i>Democrats</span><span><i class="R"></i>Republicans</span><span><i class="O"></i>Others</span><span><i class="U"></i>Undecided</span></div>
+    </div>
+    <ul class="how">
+      <li><svg viewBox="0 0 34 40" aria-hidden="true"><path class="D" d="M3 2H31C31 20 23 20 23 38H11C11 20 3 20 3 2Z"/></svg><span><b>A band that narrows</b> won a smaller share of the state&rsquo;s seats than of its votes. One that widens won a larger share.</span></li>
+      <li><svg viewBox="0 0 34 40" aria-hidden="true"><path class="R" d="M5 2H29Q29 18 17 32Q5 18 5 2Z"/></svg><span><b>A band that runs out</b> is votes that won no seat in that state.</span></li>
+      <li><svg viewBox="0 0 34 40" aria-hidden="true"><g class="D"><circle cx="8" cy="11" r="4"/><circle cx="8" cy="21" r="4"/><circle cx="8" cy="31" r="4"/><circle cx="18" cy="11" r="4"/><circle cx="18" cy="21" r="4"/></g><g class="R"><circle cx="18" cy="31" r="4"/><circle cx="28" cy="11" r="4"/><circle cx="28" cy="21" r="4"/><circle cx="28" cy="31" r="4"/></g></svg><span><b>Each dot</b> is one district&rsquo;s seat. A state&rsquo;s outer arc is as long as its number of seats.</span></li>
+    </ul>
+    <div class="credit">Source: <a href="https://www.callthemap.com/results" target="_blank" rel="noopener">Call the Map</a> (CC BY 4.0), compiled from state and county election offices, some via <a href="https://civicapi.org" target="_blank" rel="noopener">civicAPI</a>. Unofficial until certified. <span class="asof"></span></div>
+  </section>
+  <section id="stage">
+    <div id="plot"><svg id="chart" role="img" aria-label="Semicircular flow chart. The outer arc shows each state's 2026 House votes by party; bands carry them to the 435 House seats on the inner arc: 260 Democratic, 173 Republican, 2 undecided. Use the state menu below for each state's figures."></svg></div>
+    <div id="strip">
+      <div id="shead"><h2 id="sname"></h2><p id="ssay" aria-live="polite"></p><select id="pick" aria-label="Choose a state"></select><button id="clear" hidden>Show all</button></div>
+      <div id="bars"></div>
+      <p id="sfoot">Each column is one district&rsquo;s votes, and the dot below it is the seat. The white line marks half the vote. <span id="snote"></span></p>
+    </div>
+  </section>
+</main>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

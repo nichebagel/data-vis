@@ -8,6 +8,7 @@
     { slug: "002-good-dog-big-world", title: "Good Dog, Big World" },
     { slug: "003-austin-coffee", title: "Austin, Around the Clock" },
     { slug: "004-genre-tree", title: "Roots & Branches" },
+    { slug: "005-votes-to-seats", title: "Votes to Seats" },
   ];
   const H = 40;
 

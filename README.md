@@ -7,7 +7,8 @@ A personal challenge: one interactive data visualization a day for 100 days.
 | 001 | [States Among Nations](days/001-states-among-nations/) | US states and similarly sized countries as circles in a gravity pile (Matter.js). |
 | 002 | [Good Dog, Big World](days/002-good-dog-big-world/) | A herding game: everyone is a sheep, and you merge flocks to match a target population. |
 | 003 | [Austin, Around the Clock](days/003-austin-coffee/) | Austin coffee shops on a hand-drawn vector map. Scrub through a week; open shops grow, and light up at night. |
-| 004 | [Roots & Branches](days/004-genre-tree/) | A ring of 65 genres in 13 colour-coded families, fanning out to their most-read artists. Hover an artist to trace every other genre they are filed under. |
+| 004 | [Roots & Branches](days/004-genre-tree/) | A ring of 78 genres in 13 colour-coded families, fanning out to their most-read artists. Hover an artist to trace every other genre they are filed under. |
+| 005 | [Votes to Seats](days/005-votes-to-seats/) | 2026 U.S. House votes flowing into the 435 seats, as a semicircle: states on the outer arc, split by how they voted, and the chamber on the inner one. A band narrows where a party won a smaller share of seats than of votes. Hover a state to see every district. |
 
 ## Layout
 
@@ -56,4 +57,6 @@ TZ=America/Chicago node build-cafes.mjs
 python3 build-basemap.py
 ```
 
-Day 004 uses Wikidata (CC0) for genres and each artist's genre tags, and English Wikipedia pageviews (Wikimedia REST API, Dec 2025 to Nov 2026) for popularity. The genres and their families are hand-picked; artists are performers with an English Wikipedia article, chosen by how many Wikipedias cover them, then placed once under the genre where they rank highest. Wikidata genre tags are community-edited and uneven. To refresh: `rm -rf days/004-genre-tree/raw && node days/004-genre-tree/tools/build.mjs`.
+Day 004 uses Wikidata (CC0) to find candidate artists for each genre, the genre lists in English Wikipedia infoboxes (CC BY-SA) for each artist's genres, and English Wikipedia pageviews (Wikimedia REST API, Dec 2025 to Nov 2026) for popularity. The 78 genres and their 13 families are hand-picked. Wikidata's own genre tags proved too noisy to trust (it files Celine Dion under EDM and leaves Avicii out), so they only decide who is considered: each artist is placed under the first ring genre among the first two their infobox lists (preferring a subgenre over its broad family genre), best-known artists first. To refresh: `rm -rf days/004-genre-tree/raw && node days/004-genre-tree/tools/build.mjs`.
+
+Day 005 uses [Call the Map](https://www.callthemap.com/results)'s 2026 race results (CC BY 4.0), compiled from state and county election offices, some via civicAPI. Only U.S. House races are used; candidates outside the two major parties (and write-ins) count as Other. Eighteen districts had no Democrat or no Republican on the ballot, which skews their states' vote shares; one of them, FL-10, was unopposed with no votes reported. Two Louisiana seats were undecided until a December 12 runoff. Counts are unofficial until each state certifies them. To refresh: `rm -rf days/005-votes-to-seats/raw && node days/005-votes-to-seats/tools/build.mjs`.

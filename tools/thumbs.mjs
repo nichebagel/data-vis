@@ -75,6 +75,19 @@ const SHOTS = {
       return T.square("#stage");
     },
   },
+  "005-votes-to-seats": {
+    viewport: [920, 960],
+    prep: async () => {
+      const T = window.__thumb;
+      document.getElementById("story").style.display = "none";
+      document.getElementById("strip").style.display = "none";
+      document.querySelector("main").style.gridTemplateColumns = "1fr";
+      dispatchEvent(new Event("resize"));
+      await T.wait(800);
+      T.hide(".dvnav", ".name", ".lead"); // after the redraw
+      return T.square("#stage");
+    },
+  },
 };
 
 const only = process.argv.slice(2);
