@@ -9,6 +9,7 @@
     { slug: "003-austin-coffee", title: "Austin, Around the Clock" },
     { slug: "004-genre-tree", title: "Roots & Branches" },
     { slug: "005-votes-to-seats", title: "Votes to Seats" },
+    { slug: "006-city-states", title: "City States" },
   ];
   const H = 40;
 

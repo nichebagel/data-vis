@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City States</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Look: a board game, kept plain. Painted hexagonal blocks on a paper map (paper.webp is a real scanned
+     sheet). One lamp at the upper left. The bar under the header is both the legend and the totals. */
+  :root {
+    color-scheme: light;
+    --paper: #f8f3e7; --ink: #26221c; --muted: #665d4e; --sea: #d3e0dc; --land: #f7efdc;
+    --slab: "Alfa Slab One", "Rockwell", serif; --text: "Zilla Slab", "Rockwell", Georgia, serif;
+  }
+  * { box-sizing: border-box; font-variant-numeric: lining-nums !important; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font: 400 17px/1.35 var(--text); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  main { height: calc(100vh - var(--dvnav-h, 0px)); height: calc(100dvh - var(--dvnav-h, 0px)); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  header, footer { background: url(paper.webp) 0 0 / 700px, var(--paper); }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 40px; align-items: end; padding: 16px 32px 10px; }
+  h1 { font: 400 40px/1 var(--slab); margin: 0 0 8px; }
+  header p { margin: 0; text-wrap: pretty; } #finding { font-size: 20px; line-height: 1.25; font-weight: 600; } .how { color: var(--muted); }
+  
+  button { font: 600 16px var(--text); color: var(--ink); background: #fffcf4; border: 1.5px solid var(--ink); border-radius: 6px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+  .seg { display: flex; } .seg button { border-radius: 0; } .seg button + button { border-left: 0; } .seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  :focus-visible { outline: 3px solid #26221c; outline-offset: 2px; }
+  #legend { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 2px 8px; margin: 0 -8px; }
+  #legend button { border: 0; background: none; font-weight: 400; padding: 3px 8px; border-radius: 5px; transition: opacity 0.2s; } #legend button:hover { background: rgba(38, 34, 28, 0.08); }
+  #legend button[aria-pressed="true"] { background: rgba(38, 34, 28, 0.13); } #legend small { color: var(--muted); font-size: 14px; } #legend .off { opacity: 0.45; }
+  #legend i, #card li i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 2px; } b { font-weight: 700; }
+  #bar { display: flex; gap: 2px; height: 12px; background: var(--paper); } #bar i { min-width: 2px; cursor: pointer; transition: opacity 0.2s; } #bar i.off { opacity: 0.25; }
+  footer { margin: 0; padding: 6px 32px 7px; font-size: 13px; line-height: 1.3; color: var(--muted); } footer a { color: inherit; }
+
+  #stage { position: relative; min-height: 0; overflow: hidden; background: var(--sea); }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; } #map:active { cursor: grabbing; }
+  .landtop { fill: var(--land); } .hexline { fill: none; stroke: #4e3b1b; stroke-width: 0.6; } .grid { opacity: 0.13; }
+  .paper { pointer-events: none; transition: opacity 0.3s; } .close .paper { opacity: 0.65; }
+  .keypiece path { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; } .keypiece text { font: 600 15px var(--text); }
+  .cast { fill: #2b1f0d; } .shade { opacity: 0.2; pointer-events: none; }
+  .city { cursor: pointer; outline: none; transition: opacity 0.3s; } .lot { fill: #fffaf0; }
+  .tower path { stroke-width: 0.45; stroke-linejoin: round; transition: fill 0.25s, stroke 0.25s; }
+  .only .tower:not(.on) .roof { fill: #f3ecdb; stroke: #fffaf0; } .only .tower:not(.on) .sw { fill: #e2d9c4; stroke: #e2d9c4; } .only .tower:not(.on) .s { fill: #d4c9b1; stroke: #d4c9b1; } .only .tower:not(.on) .se { fill: #c2b69c; stroke: #c2b69c; }
+  #map .tower.lit .roof { fill: #fff; stroke: var(--ink); stroke-width: 1; }
+  .name { font: 600 var(--name, 12.5px) var(--text); text-anchor: middle; fill: var(--ink); }
+  .city:hover .name, .city:focus-visible .name { text-decoration: underline; text-underline-offset: 2px; }
+  .num { font: 700 7px var(--text); text-anchor: middle; dominant-baseline: central; fill: var(--ink); opacity: 0; pointer-events: none; transition: opacity 0.3s; } .close .num { opacity: 1; } .only .tower:not(.on) .num { opacity: 0; }
+  .focus .city:not(.open) { opacity: 0.4; }
+
+  #back { position: absolute; left: 32px; top: 18px; }
+  #card { position: absolute; right: 32px; top: 18px; width: 272px; padding: 14px 18px 16px; background: #fffcf4; border-radius: 10px; box-shadow: 0 6px 20px rgba(38, 34, 28, 0.22); }
+  #card h2 { font: 400 24px/1.1 var(--slab); margin: 0 0 8px; } #card ul { list-style: none; margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid #d9d0bd; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+  #card dl { margin: 0; } #card dt { color: var(--muted); font-size: 15px; } #card dd { margin: 0 0 5px; font-weight: 600; } #card p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.3; color: var(--muted); }
+  #tip { position: fixed; z-index: 1100; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 6px; padding: 7px 11px; font-size: 15px; line-height: 1.3; } #tip b, #tip span { display: block; }
+
+  @media (max-width: 1000px) {
+    header { grid-template-columns: minmax(0, 1fr); padding: 14px 18px 12px; } h1 { font-size: 34px; margin-bottom: 6px; } #finding { font-size: 18px; } .how { font-size: 16px; }
+    .seg { justify-self: start; } #legend { gap: 0 2px; }
+    #card { left: 14px; right: 14px; top: auto; bottom: 12px; width: auto; padding: 12px 16px; } #card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; } #card dd { margin: 0; }
+    #back { left: 18px; top: 14px; } footer { padding: 5px 18px 6px; font-size: 11.5px; }
+  }
+  @media (max-width: 480px) { .seg { width: 100%; } .seg button { flex: 1 1 auto; padding: 7px 8px; } #legend small { display: none; } }
+</style>
+<style id="paint"></style>
+</head>
+<body>
+<script src="../../shared/nav.js"></script>
+<main>
+  <header>
+    <div>
+      <h1>City States</h1>
+      <p id="finding" aria-live="polite"></p>
+      <p class="how">Each tower is one House district. The taller it is, the more people voted there.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Color the towers by the winner’s"><button data-view="party" aria-pressed="true">Party</button><button data-view="gender" aria-pressed="false">Gender</button><button data-view="generation" aria-pressed="false">Generation</button></div>
+    <div id="legend" role="group" aria-label="Show one group"></div>
+  </header>
+  <div id="bar" aria-hidden="true"></div>
+  <div id="stage">
+    <svg id="map" role="group" aria-label="Map of the United States. Each state is a cluster of hexagonal towers, one for each House district, as tall as the votes cast and colored by the winner’s party, gender or generation."></svg>
+    <button id="back" hidden>All states</button>
+    <div id="card" aria-live="polite" hidden></div>
+  </div>
+  <footer>Votes: <a href="https://www.callthemap.com/results" target="_blank" rel="noopener">Call the Map</a> (CC BY 4.0), unofficial, as of <span id="asof"></span>. Birth years: <a href="https://en.wikipedia.org/wiki/List_of_new_members_of_the_120th_United_States_Congress" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0). Gender: Wikidata. Residents: Census Bureau. Paper: Unsplash. Cities are moved apart to fit.</footer>
+</main>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

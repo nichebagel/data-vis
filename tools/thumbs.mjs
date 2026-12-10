@@ -88,6 +88,23 @@ const SHOTS = {
       return T.square("#stage");
     },
   },
+  "006-city-states": {
+    viewport: [1010, 1100],
+    prep: async () => {
+      const T = window.__thumb;
+      document.querySelector("header").style.display = "none";
+      document.querySelector("main").style.gridTemplateRows = "1fr";
+      document.querySelector("footer").style.display = document.querySelector("#bar").style.display = "none";
+      T.hide(".dvnav", "#card", "#back", ".num");
+      await T.wait(400);
+      window.__city.visit("GA");
+      window.__city.finish();
+      await T.wait(900);
+      document.querySelector("#map").classList.remove("focus");
+      await T.wait(500);
+      return T.square("#stage");
+    },
+  },
 };
 
 const only = process.argv.slice(2);
