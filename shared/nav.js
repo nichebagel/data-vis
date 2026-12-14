@@ -10,6 +10,7 @@
     { slug: "004-genre-tree", title: "Roots & Branches" },
     { slug: "005-votes-to-seats", title: "Votes to Seats" },
     { slug: "006-city-states", title: "City States" },
+    { slug: "007-bioregions", title: "Living Regions" },
   ];
   const H = 40;
 

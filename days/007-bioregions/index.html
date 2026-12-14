@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Regions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Look: a mosaic of equal squares on a dark sea, like a tiled field guide plate. Colour is habitat;
+     the dark seams between squares are bioregion borders. */
+  :root {
+    color-scheme: dark;
+    --sea: #14202a; --ink: #eef0ea; --muted: #9aa7ad; --line: #2c3a45;
+    --serif: "Newsreader", Georgia, serif; --sans: "IBM Plex Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--sea); color: var(--ink); font: 400 15px/1.4 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  main { height: calc(100vh - var(--dvnav-h, 0px)); height: calc(100dvh - var(--dvnav-h, 0px)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  header { padding: 18px 28px 12px; display: grid; gap: 4px; }
+  h1 { font: 600 34px/1.05 var(--serif); margin: 0; letter-spacing: -0.01em; }
+  #finding { margin: 2px 0 0; font-size: 17px; font-weight: 500; text-wrap: pretty; } .how { margin: 0; color: var(--muted); text-wrap: pretty; }
+  #legend { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 8px -8px 0; }
+  #legend button { font: 400 14px var(--sans); color: var(--ink); background: none; border: 0; border-radius: 5px; padding: 4px 8px; cursor: pointer; transition: opacity 0.2s; white-space: nowrap; }
+  #legend button:hover { background: rgba(255, 255, 255, 0.07); } #legend button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.14); }
+  #legend button.off { opacity: 0.4; } #legend i { display: inline-block; width: 11px; height: 11px; margin-right: 7px; vertical-align: -1px; }
+  #legend small { color: var(--muted); font-size: 13px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  #stage { position: relative; min-height: 0; overflow: auto; display: grid; place-items: center; }
+  canvas { display: block; cursor: crosshair; }
+  footer { padding: 6px 28px 8px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); } footer a { color: inherit; }
+  #tip { position: fixed; z-index: 1100; pointer-events: none; max-width: 300px; background: #f4f1e8; color: #17212a; border-radius: 6px; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+  #tip b { display: block; font: 600 16px/1.2 var(--serif); } #tip .sub { color: #56636b; display: block; margin-bottom: 6px; }
+  #tip ul { list-style: none; margin: 0 0 6px; padding: 0; } #tip li i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
+  #tip .here { display: block; border-top: 1px solid #d8d3c5; padding-top: 5px; color: #56636b; }
+
+  @media (max-width: 700px) {
+    header { padding: 14px 16px 10px; } h1 { font-size: 28px; } #finding { font-size: 16px; } .how { font-size: 14px; }
+    #legend small { display: none; } #stage { place-items: start; } footer { padding: 5px 16px 6px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<script src="../../shared/nav.js"></script>
+<main>
+  <header>
+    <h1>Living Regions</h1>
+    <p id="finding"></p>
+    <p class="how">Each square is the same area, about 7,400 km². Colour shows its habitat; the dark seams outline the 185 bioregions, areas that share wildlife, climate and landscape.</p>
+    <div id="legend" role="group" aria-label="Highlight one habitat"></div>
+  </header>
+  <div id="stage"><canvas id="map" role="img" aria-label="World map made of equal-area squares, coloured by habitat, with the borders of One Earth's bioregions."></canvas></div>
+  <footer>Bioregions: <a href="https://www.oneearth.org/bioregions-2023/" target="_blank" rel="noopener">One Earth</a> (CC BY-NC 4.0). Ecoregions and habitats: <a href="https://ecoregions.appspot.com/" target="_blank" rel="noopener">RESOLVE Ecoregions 2017</a>, Dinerstein et al. (CC BY 4.0). Equal Earth projection. Ten island bioregions are smaller than one square and don't appear.</footer>
+</main>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -105,6 +105,17 @@ const SHOTS = {
       return T.square("#stage");
     },
   },
+  "007-bioregions": {
+    viewport: [1300, 1000],
+    prep: async () => {
+      const T = window.__thumb;
+      document.querySelector("header").style.display = document.querySelector("footer").style.display = "none";
+      T.hide(".dvnav");
+      await T.wait(400);
+      const r = document.querySelector("#map").getBoundingClientRect(), s = r.height * 0.86; // Europe and Africa
+      return { x: r.left + r.width * 0.5 - s * 0.42, y: r.top + r.height * 0.06, width: s, height: s };
+    },
+  },
 };
 
 const only = process.argv.slice(2);
