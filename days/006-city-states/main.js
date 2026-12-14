@@ -52,7 +52,15 @@
     return { ...s, n: towers.length, towers };
   });
   const all = cities.flatMap((c) => c.towers.map((t) => Object.assign(t, { c })));
-  const TOP = Math.max(...all.map((t) => t.T)), height = (v) => Math.max(2, (v / TOP) * HMAX), target = (t) => height(t.T);
+  // Two things a tower's height can mean. Each has its own scale, shown by the outlined key block.
+  // Residents are the state's population shared equally among its districts, not a count for each one.
+  const SIZE = {
+    votes: { of: (t) => t.T, key: 300000, unit: "votes", how: "Each tower is one House district. The taller it is, the more people voted there." },
+    residents: { of: (t) => t.c.pop / t.c.n, key: 750000, unit: "residents", how: "Districts are drawn to equal population, so each skyline goes flat (state averages)." },
+  };
+  for (const m of Object.values(SIZE)) m.top = Math.max(...all.map(m.of));
+  let size = "votes";
+  const height = (v, m = size) => Math.max(2, (v / SIZE[m].top) * HMAX), target = (t, m = size) => height(SIZE[m].of(t), m);
 
   // ---------- placing the cities ----------
   // Start each city at its state's real position, then push overlapping ones apart (like a cartogram).
@@ -62,7 +70,7 @@
     const xs = c.towers.map((t) => t.gx), ys = c.towers.map((t) => t.gy);
     c.foot = Math.max(...ys) + (S * SQ3 * TILT) / 2;
     c.half = Math.max(Math.max(...xs) + S, -Math.min(...xs) + S, c.name.length * 3.5 + 2) + 3;
-    c.up = Math.max(...c.towers.map((t) => target(t) - t.gy)) + (S * SQ3 * TILT) / 2 + 2;
+    c.up = Math.max(...c.towers.map((t) => Math.max(target(t, "votes"), target(t, "residents")) - t.gy)) + (S * SQ3 * TILT) / 2 + 2;
     c.down = c.foot + NAMEH;
     c.home = c.at ? albers(c.at) : c.st === "AK" ? [112, 738] : [226, 738];
     c.x = c.home[0]; c.y = c.home[1] + (c.up - c.down) / 2 * 0.5;
@@ -115,11 +123,12 @@
   el("path", { d: coast + lake, class: "landtop", "fill-rule": "evenodd" }, gMap);
   el("path", { d: coast + lake, fill: "url(#hexes)", "fill-rule": "evenodd", class: "grid" }, gMap);
   const gKey = el("g", { class: "keypiece", transform: `translate(${WORLD.w - 150} ${WORLD.h - 48})` }, gMap);
-  {
-    const n = 300000, kh = height(n), top = shift(HEX, 0, -kh);
+  function drawKey() {
+    gKey.textContent = "";
+    const n = SIZE[size].key, kh = height(n), top = shift(HEX, 0, -kh);
     el("path", { d: poly([HEX[0], HEX[1], HEX[2], HEX[3], top[3], top[2], top[1], top[0]]) + `M${top[1]}L${HEX[1]}M${top[2]}L${HEX[2]}` }, gKey);
     el("path", { d: poly(top), class: "roof" }, gKey);
-    el("text", { x: 16, y: -kh / 2 - 3 }, gKey, fmt(n)); el("text", { x: 16, y: -kh / 2 + 12 }, gKey, "votes");
+    el("text", { x: 16, y: -kh / 2 - 3 }, gKey, fmt(n)); el("text", { x: 16, y: -kh / 2 + 12 }, gKey, SIZE[size].unit);
   }
   const gShade = el("g", { class: "shade" }, svg), gCity = el("g", {}, svg);
   cities.sort((a, b) => a.y - b.y); // back to front
@@ -198,6 +207,13 @@
     if (was) build(450);
     if (open) fill(open);
   }
+  function setSize(m) {
+    size = m;
+    document.querySelectorAll("[data-size]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.size === m));
+    $("how").textContent = SIZE[m].how;
+    drawKey(); build(650);
+    if (open) fill(open);
+  }
   // Show one group and turn the rest into plain, unpainted blocks
   function show(k) {
     svg.classList.toggle("only", !!k);
@@ -250,7 +266,7 @@
     const solo = c.towers.filter((t) => t.flags & 2 && !(t.flags & 4)).length;
     if (solo) notes.push(`${solo} ${solo === 1 ? "race" : "races"} had no Democrat or no Republican, which can lower the count.`);
     if (c.towers.some((t) => t.won === "U")) notes.push("Undecided seats go to a runoff on December 12.");
-    const dl = [...(c.n > 1 ? [["Most votes", `${fmt(hi.T)} (District ${+hi.num})`], ["Fewest votes", `${fmt(lo.T)} (District ${+lo.num})`]] : [["Votes", fmt(sum)]]), ["Votes per 100 residents", Math.round((sum / v.length / (c.pop / c.n)) * 100)]];
+    const dl = [...(c.n > 1 ? [["Most votes", `${fmt(hi.T)} (District ${+hi.num})`], ["Fewest votes", `${fmt(lo.T)} (District ${+lo.num})`]] : [["Votes", fmt(sum)]]), ...(size === "residents" ? [["Residents per district (average)", fmt(c.pop / c.n)]] : []), ["Votes per 100 residents", Math.round((sum / v.length / (c.pop / c.n)) * 100)]];
     $("card").innerHTML = `<h2>${esc(c.name)}</h2><ul>${rows.map(([n, col, k]) => `<li><i style="background:${col}"></i>${n} <b>${k}</b></li>`).join("")}</ul><dl>${dl.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>` + notes.map((n) => `<p>${n}</p>`).join("");
   }
   function visit(c) {
@@ -277,7 +293,7 @@
     if (!c) { tip.hidden = true; return; }
     if (t) {
       const share = t.T && t.won !== "U" ? `, ${((t[t.won] / t.T) * 100).toFixed(1)}%` : "";
-      tip.innerHTML = `<b>${esc(c.name)}${c.n > 1 ? " " + +t.num : ""}</b><span>${t.won !== "U" ? `${esc(t.who)} (${t.won})${share}` : "Undecided: runoff December 12"}</span><span>${t.T ? fmt(t.T) + " votes" : "No votes reported"}</span>${t.born ? `<span>${t.sex === "W" ? "Woman" : "Man"}, ${GEN.find((g) => g[0] === t.gen)[1]}, born ${t.born}${t.born2 ? " or " + t.born2 : ""}</span>` : ""}`;
+      tip.innerHTML = `<b>${esc(c.name)}${c.n > 1 ? " " + +t.num : ""}</b><span>${t.won !== "U" ? `${esc(t.who)} (${t.won})${share}` : "Undecided: runoff December 12"}</span><span>${t.T ? fmt(t.T) + " votes" : "No votes reported"}</span>${size === "residents" ? `<span>About ${fmt(Math.round(c.pop / c.n / 1000) * 1000)} residents (state average)</span>` : ""}${t.born ? `<span>${t.sex === "W" ? "Woman" : "Man"}, ${GEN.find((g) => g[0] === t.gen)[1]}, born ${t.born}${t.born2 ? " or " + t.born2 : ""}</span>` : ""}`;
     } else tip.innerHTML = `<b>${esc(c.name)}</b><span>${c.n} ${c.n === 1 ? "district" : "districts"}</span>`;
     tip.hidden = false;
     tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 16)) + "px";
@@ -321,19 +337,20 @@
 
   // ---------- controls ----------
   document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+  document.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => setSize(b.dataset.size)));
   $("back").onclick = () => visit(null);
   $("asof").textContent = new Date(C.updated).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-  const size = () => {
+  const fit = () => {
     const r = $("stage").getBoundingClientRect();
     if (!r.width || !r.height || (r.width === W && r.height === H)) return;
     W = r.width; H = r.height;
     look(fitted()); if (open) visit(open);
   };
-  size();
-  new ResizeObserver(size).observe($("stage"));
+  fit();
+  new ResizeObserver(fit).observe($("stage"));
   for (const c of cities) raise(c);
   setView("party");
-  build(650);
-  window.__city = { cities, setView, visit: (st) => visit(cities.find((c) => c.st === st) || null), finish: () => build(0), cam: () => cam };
+  setSize("votes");
+  window.__city = { cities, setView, setSize, visit: (st) => visit(cities.find((c) => c.st === st) || null), finish: () => build(0), cam: () => cam };
 })();
