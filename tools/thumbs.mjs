@@ -127,6 +127,16 @@ const SHOTS = {
       return { x: r.left, y: r.top, width: s, height: s };
     },
   },
+  "009-continent-lumps": {
+    viewport: [1300, 1000],
+    prep: async () => {
+      const T = window.__thumb;
+      document.querySelector("header").style.display = "none";
+      T.hide(".dvnav", ".bar");
+      await T.wait(300);
+      return T.square("#stage");
+    },
+  },
 };
 
 const only = process.argv.slice(2);

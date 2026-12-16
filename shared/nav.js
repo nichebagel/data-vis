@@ -12,6 +12,7 @@
     { slug: "006-city-states", title: "City States" },
     { slug: "007-bioregions", title: "Living Regions" },
     { slug: "008-bioregion-bars", title: "Eight Realms" },
+    { slug: "009-continent-lumps", title: "Name That Lump" },
   ];
   const H = 40;
 
