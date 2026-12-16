@@ -11,6 +11,7 @@
     { slug: "005-votes-to-seats", title: "Votes to Seats" },
     { slug: "006-city-states", title: "City States" },
     { slug: "007-bioregions", title: "Living Regions" },
+    { slug: "008-bioregion-bars", title: "Eight Realms" },
   ];
   const H = 40;
 

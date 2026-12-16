@@ -116,6 +116,17 @@ const SHOTS = {
       return { x: r.left + r.width * 0.5 - s * 0.42, y: r.top + r.height * 0.06, width: s, height: s };
     },
   },
+  "008-bioregion-bars": {
+    viewport: [1300, 1000],
+    prep: async () => {
+      const T = window.__thumb;
+      document.querySelector("header").style.display = "none";
+      T.hide(".dvnav");
+      await T.wait(1200); // let the pixels finish popping in
+      const r = document.querySelector(".realm").getBoundingClientRect(), s = r.width; // Europe & northern Asia, North America below it
+      return { x: r.left, y: r.top, width: s, height: s };
+    },
+  },
 };
 
 const only = process.argv.slice(2);
