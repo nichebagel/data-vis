@@ -33,7 +33,7 @@ const eco = new Map(); // ECO_ID -> record
 const tiles = [];
 for (let ty = 0; ty < N; ty++) for (let tx = 0; tx < N; tx++) {
   const t = JSON.parse(await get(`https://storage.googleapis.com/teow2016/Ecoregions2017/${Z}/${tx}/${ty}.json`, `z${Z}-${tx}-${ty}.json`));
-  const ICE = 9999; // "Rock and Ice" (ice sheets) has ECO_ID 0 in the source and belongs to no bioregion
+  const ICE = 9999; // "Rock and Ice" (ice sheets) has ECO_ID 0 in the source; its squares join the nearest bioregion below
   const ids = t.keys.map((k) => (k && t.data[k] ? t.data[k].ECO_ID || ICE : 0));
   for (const k of t.keys) if (k && t.data[k]) { const d = t.data[k]; eco.set(d.ECO_ID || ICE, { name: d.ECO_NAME, biome: d.BIOME_NUM, biomeName: d.BIOME_NAME, realm: d.REALM }); }
   tiles[ty * N + tx] = t.grid.map((row) => [...row].map((ch) => { let c = ch.charCodeAt(0); if (c >= 93) c--; if (c >= 35) c--; return ids[c - 32] || 0; }));
@@ -122,9 +122,34 @@ for (let pass = 0; pass < 6; pass++) for (let i = 0; i < cells.length; i++) {
   if (votes.size) bioOf[i] = [...votes].sort((a, b) => b[1] - a[1])[0][0];
   else if (h && pass === 5) bioOf[i] = h[0];
 }
+// Ice sheets ("Rock and Ice") have no ecoregion, but One Earth's bioregions still cover them: Continental
+// Antarctica is "the entirety of the Antarctic continent" bar the Peninsula, and Greenland is the whole island.
+// Each ice square joins the nearest bioregion, spreading inward from the ice-free edges (breadth-first).
+{
+  let front = [];
+  for (let i = 0; i < cells.length; i++) if (cells[i] === 9999 && bioOf[i] < 0) {
+    const r = Math.floor(i / W), c = i % W;
+    for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const j = (r + dr) * W + c + dc; if (r + dr >= 0 && r + dr < H && c + dc >= 0 && c + dc < W && cells[j] && cells[j] !== 9999 && bioOf[j] >= 0) { front.push(j); break; } }
+  }
+  front = [...new Set(front)];
+  while (front.length) {
+    const next = [];
+    for (const i of front) {
+      const r = Math.floor(i / W), c = i % W;
+      for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const j = (r + dr) * W + c + dc; if (r + dr >= 0 && r + dr < H && c + dc >= 0 && c + dc < W && cells[j] === 9999 && bioOf[j] < 0) { bioOf[j] = bioOf[i]; next.push(j); } }
+    }
+    front = next;
+  }
+  // ice islands that touch no other land: nearest bioregion square within 10 squares
+  for (let i = 0; i < cells.length; i++) if (cells[i] === 9999 && bioOf[i] < 0) {
+    const r = Math.floor(i / W), c = i % W; let best = -1, bd = Infinity;
+    for (let dr = -10; dr <= 10; dr++) for (let dc = -10; dc <= 10; dc++) { const j = (r + dr) * W + c + dc, d = dr * dr + dc * dc; if (r + dr >= 0 && r + dr < H && c + dc >= 0 && c + dc < W && bioOf[j] >= 0 && d < bd) { bd = d; best = bioOf[j]; } }
+    bioOf[i] = best;
+  }
+}
 
 // ---------- report ----------
-const land = cells.filter(Boolean).length, lost = [...bioOf.keys()].filter((i) => cells[i] && cells[i] !== 9999 && bioOf[i] < 0).length;
+const land = cells.filter(Boolean).length, lost = [...bioOf.keys()].filter((i) => cells[i] && bioOf[i] < 0).length;
 const shown = new Set(bioOf.filter((b) => b >= 0));
 console.log(`${W}x${H} squares, ${land} land, ${eco.size} ecoregions in tiles, ${bios.length} bioregions, ${shown.size} drawn, ${lost} land squares without a bioregion`);
 console.log("ecoregion count mismatches:", bios.filter((b) => b.n && b.n !== b.ids.length).map((b) => `${b.code} ${b.ids.length}/${b.n}`).join(" ") || "none");

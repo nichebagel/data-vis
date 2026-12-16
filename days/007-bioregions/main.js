@@ -111,7 +111,7 @@
     if (next !== over) { over = next; draw(); }
     if (i < 0 || hab[i] < 0) { tip.hidden = true; return; }
     const e0 = B.eco[eco[i]];
-    if (b < 0) tip.innerHTML = `<b>${e0[1]}</b><span class="sub">Ice sheet, not part of any bioregion</span>`;
+    if (b < 0) tip.innerHTML = `<b>${e0[1]}</b><span class="sub">Ice sheet, outside any bioregion</span>`;
     else {
     const r = regions[b];
     const mix = r.mix.map((n, h) => [n, h]).filter(([n]) => n / r.n >= 0.05).sort((a, b2) => b2[0] - a[0]);

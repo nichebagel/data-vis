@@ -17,7 +17,7 @@
     AU: ["Australia & New Guinea", "Australasia, with New Zealand and eastern Indonesia"],
     IM: ["South & Southeast Asia", "Indomalaya"],
     OC: ["Pacific islands", "Oceania"],
-    AN: ["Antarctica", "Ice-free coasts and southern islands"],
+    AN: ["Antarctica", "The continent and its southern islands"],
   };
   const BLOCK = 500000, SQ = BLOCK / D.km2; // one area pixel = 500,000 km², about the size of Spain
   const km = (sq) => { const a = sq * D.km2; return a >= 1e6 ? `${(a / 1e6).toFixed(1)} million km²` : a >= 1e5 ? `${fmt(Math.round(a / 1e4) * 1e4)} km²` : `${fmt(Math.round(a / 1e3) * 1e3)} km²`; };
