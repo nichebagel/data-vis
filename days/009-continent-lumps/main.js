@@ -131,7 +131,7 @@
     const w = stage.clientWidth, h = Math.max(380, innerHeight - (innerWidth <= 700 ? 230 : 250));
     map = scatter(lumps, Math.max(0.7, Math.min(2.1, w / h)));
     at = new Map(); lumps.forEach((l, li) => l.cells.forEach((c) => at.set(key(c.q + l.dq, c.r + l.dr), { li, h: c.h })));
-    pins = conts.map(() => null); held = null; done = false;
+    pins = conts.map(() => null); held = null; done = false; layer.innerHTML = ""; tip.hidden = true;
     $("results").hidden = true;
     fit(); render();
   }
@@ -199,7 +199,7 @@
     draw(); placePins();
   }
   function placePins() {
-    layer.querySelectorAll(".pin").forEach((el) => { const p = pins[+el.dataset.c]; el.style.left = p.x * s + "px"; el.style.top = p.y * s + "px"; });
+    layer.querySelectorAll(".pin").forEach((el) => { const p = pins[+el.dataset.c]; if (!p) return; el.style.left = p.x * s + "px"; el.style.top = p.y * s + "px"; });
   }
   function drop(ci, x, y) { // x, y in map units; returns whether it landed on a lump
     const hit = lumpNear(x, y);
