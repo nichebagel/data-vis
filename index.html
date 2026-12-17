@@ -11,13 +11,15 @@
   /* The hub stays neutral; each day brings its own look. */
   :root {
     --bg: #fafaf9; --ink: #18181b; --muted: #71717a; --faint: #a1a1aa; --line: #e4e4e7; --hover: #f4f4f5;
+    --lamp: rgba(24, 24, 27, 0.07); /* on a light page the "light" is a faint ink, or it wouldn't show */
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #111113; --ink: #f4f4f5; --muted: #a1a1aa; --faint: #71717a; --line: #27272a; --hover: #18181b;
+      --lamp: rgba(255, 255, 255, 0.11);
     }
   }
-  html { background: var(--bg); }
+  html { background: var(--bg); overflow-x: clip; }
   body {
     margin: 0; color: var(--ink); background: var(--bg);
     font: 400 15px/1.6 Inter, system-ui, -apple-system, sans-serif;
@@ -44,13 +46,19 @@
   .head { display: flex; align-items: baseline; gap: 10px; }
   .note { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink); opacity: 0.8; }
   .note time { color: var(--faint); font-variant-numeric: tabular-nums; margin-right: 6px; }
-  a:hover { background: var(--hover); }
+
   a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .n { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .t { font-weight: 500; }
   .d { display: block; font-size: 14px; color: var(--muted); }
   .arrow { color: var(--faint); padding-top: 2px; }
   a:hover .arrow { color: var(--ink); }
+  /* Hover lamp: the cursor is a light inside the row, and the row's top and bottom rules are walls. Light fills
+     the row and escapes only past the rules' ends, in wedges bounded by rays from the cursor through the four
+     corners; everything else is in their shadow. One element behind the content, clipped to that shape. */
+  main { position: relative; z-index: 1; }
+  #lamp { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+  #lamp.on { opacity: 1; }
   @media (max-width: 520px) {
     a { grid-template-columns: 72px 1fr; gap: 14px; }
     .thumb { width: 72px; height: 72px; border-radius: 8px; }
@@ -134,5 +142,31 @@
       <span class="arrow">→</span></a></li>
   </ol>
 </main>
+<div id="lamp" aria-hidden="true"></div>
+<script>
+  // The lamp. For the hovered row, with the cursor at P and the row's rules running from L to R at heights T
+  // and B, the lit shape is the row plus two wedges: past the left end, between the rays from P through (L, T)
+  // and (L, B); past the right end, likewise through (R, T) and (R, B). Wedges run EXT px out and fade.
+  if (matchMedia("(hover: hover)").matches) {
+    const lamp = document.getElementById("lamp"), EXT = 320, REACH = 620;
+    const ray = (px, py, cx, cy, toX) => { const dx = cx - px, t = (toX - px) / (Math.abs(dx) < 0.5 ? Math.sign(dx || 1) * 0.5 : dx); return [toX, py + t * (cy - py)]; };
+    function shine(li, e) {
+      const d = document.documentElement, r = li.getBoundingClientRect(), sx = scrollX, sy = scrollY;
+      const L = r.left + sx, R = r.right + sx, T = r.top + sy, B = r.bottom + sy - 1; // inside the rules (each row's bottom border is 1px)
+      const px = Math.min(R - 2, Math.max(L + 2, e.clientX + sx)), py = Math.min(B - 2, Math.max(T + 2, e.clientY + sy));
+      const pts = [[L, T], [R, T], ray(px, py, R, T, R + EXT), ray(px, py, R, B, R + EXT), [R, B], [L, B], ray(px, py, L, B, L - EXT), ray(px, py, L, T, L - EXT)];
+      lamp.style.width = d.scrollWidth + "px"; lamp.style.height = d.scrollHeight + "px";
+      lamp.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",")})`;
+      lamp.style.background = `radial-gradient(circle ${REACH}px at ${px}px ${py}px, var(--lamp), transparent)`;
+      const fade = `linear-gradient(90deg, transparent ${L - EXT}px, #000 ${L - 40}px, #000 ${R + 40}px, transparent ${R + EXT}px)`;
+      lamp.style.webkitMaskImage = lamp.style.maskImage = fade;
+      lamp.classList.add("on");
+    }
+    for (const li of document.querySelectorAll("ol li")) {
+      li.addEventListener("pointermove", (e) => shine(li, e));
+      li.addEventListener("pointerleave", () => lamp.classList.remove("on"));
+    }
+  }
+</script>
 </body>
 </html>
