@@ -7,6 +7,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  // Coming back from a day through its "All days" link: start with the list hidden so it can fade in
+  // row by row (see the transition script at the end of the page).
+  try {
+    const b = JSON.parse(sessionStorage.getItem("dv-back") || "null");
+    sessionStorage.removeItem("dv-back");
+    if (b && Date.now() - b.t < 5000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("arriving"); window.__dvBack = b.slug;
+    }
+  } catch (e) {}
+</script>
 <style>
   /* The hub stays neutral; each day brings its own look. */
   :root {
@@ -59,6 +70,14 @@
   main { position: relative; z-index: 1; }
   #lamp { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
   #lamp.on { opacity: 1; }
+  /* Page transitions (the other half lives in shared/nav.js): the clicked day's number and name fly to the
+     middle as the rest fades to the page colour. Coming back, the page opens where you left it and rises in
+     row by row. */
+  main { transition: opacity 0.4s ease; }
+  html.leaving main { opacity: 0; }
+  html.arriving main > :not(ol), html.arriving ol > li { opacity: 0; }
+  html.leaving #lamp { opacity: 0 !important; }
+  .flyer { position: fixed; left: 0; top: 0; z-index: 50; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
   @media (max-width: 520px) {
     a { grid-template-columns: 72px 1fr; gap: 14px; }
     .thumb { width: 72px; height: 72px; border-radius: 8px; }
@@ -167,6 +186,58 @@
       li.addEventListener("pointerleave", () => lamp.classList.remove("on"));
     }
   }
+</script>
+<script>
+  // Page transitions. Leaving: the clicked row's number and name (".head") fly to the middle of the screen,
+  // scaling up, while everything else fades; then the day page takes over (shared/nav.js) and shrinks the
+  // plain page colour into its top bar. Arriving back: the name flies from the middle to its row as the list
+  // Arriving back: the page reopens at the scroll position you left it from (or, if you came from another day,
+  // with that day's row in view) and what's on screen rises and fades in, top to bottom.
+  // Plain left clicks only; reduced motion skips it all.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, root = document.documentElement;
+    const EASE = "cubic-bezier(0.65, 0, 0.35, 1)", MID = 1; // MID: the name's scale in the middle (it keeps its size)
+    const slugOf = (a) => (a.getAttribute("href").match(/days\/([^/]+)/) || [])[1];
+    // the centre of the number-and-name text itself (".head" is a flex box as wide as the row, so not its box)
+    const centre = (head) => { const a = head.firstElementChild.getBoundingClientRect(), b = head.lastElementChild.getBoundingClientRect(), r = head.getBoundingClientRect();
+      return [(a.left + b.right) / 2, r.top + r.height / 2]; };
+    const at = (f, [x, y], s) => `translate(${x - f.offsetWidth / 2}px, ${y - f.offsetHeight / 2}px) scale(${s})`;
+    function flyer(head) { const f = document.createElement("div"); f.className = "flyer"; f.innerHTML = head.innerHTML; document.body.append(f); return f; }
+
+    for (const a of document.querySelectorAll("ol a")) a.addEventListener("click", (e) => {
+      if (reduce || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const head = a.querySelector(".head"), f = flyer(head), from = centre(head);
+      f.style.transform = at(f, from, 1); head.style.visibility = "hidden"; root.classList.add("leaving");
+      sessionStorage.setItem("dv-go", JSON.stringify({ slug: slugOf(a), t: Date.now() }));
+      sessionStorage.setItem("dv-scroll", JSON.stringify({ slug: slugOf(a), y: scrollY }));
+      f.animate([{ transform: at(f, from, 1) }, { transform: at(f, [innerWidth / 2, innerHeight / 2], MID) }], { duration: 650, easing: EASE, fill: "forwards" })
+        .finished.then(() => { location.href = a.href; });
+    });
+
+    // Back here from the browser's cache (the back button): undo a half-played exit.
+    addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      root.classList.remove("leaving", "arriving");
+      document.querySelectorAll(".flyer").forEach((f) => f.remove());
+      document.querySelectorAll(".head").forEach((h) => (h.style.visibility = ""));
+    });
+
+    if (window.__dvBack) {
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem("dv-scroll") || "null"); } catch (e) {}
+      const a = [...document.querySelectorAll("ol a")].find((x) => slugOf(x) === window.__dvBack);
+      if (saved && saved.slug === window.__dvBack) scrollTo(0, saved.y);
+      else if (a) { const r = a.getBoundingClientRect(); scrollTo(0, scrollY + r.top - innerHeight * 0.3); }
+      // everything that rises in: the page's intro pieces, then each row; only those on screen animate
+      const parts = [...document.querySelectorAll("main > :not(ol), ol > li")];
+      const seen = parts.filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+      seen.forEach((el, k) => el.animate(
+        [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+        { duration: 560, delay: 60 + k * 70, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" }));
+      root.classList.remove("arriving");
+    }
+  })();
 </script>
 </body>
 </html>
