@@ -3,39 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Name That Lump</title>
+<title>Scrambled Earth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Look: days 007 and 008's habitat colours on the same dark sea, now as made-up continents of hex tiles
-     on one map. Names are map pins you drag and stick into the land. */
+  /* Look: an old engraved sea chart in the habitat colours of days 007 and 008. The map runs to the edges of
+     the window; everything else sits on one small card. Names are map pins you drag and stick into the land. */
   :root {
     color-scheme: dark;
-    --sea: #14202a; --panel: #18262f; --ink: #eef0ea; --muted: #9aa7ad; --line: #2c3a45; --paper: #f4f1e8; --paper-ink: #17212a;
+    --sea: #121c25; --card: rgba(22, 34, 43, 0.94); --ink: #eef0ea; --muted: #9aa7ad; --line: #2c3a45; --paper: #f4f1e8; --paper-ink: #17212a;
     --good: #7fd19b; --bad: #f08a7a; --pin: #dc5d56;
     --serif: "Newsreader", Georgia, serif; --sans: "IBM Plex Sans", system-ui, sans-serif;
   }
   * { box-sizing: border-box; } [hidden] { display: none !important; }
-  body { margin: 0; background: var(--sea); color: var(--ink); font: 400 15px/1.4 var(--sans); -webkit-font-smoothing: antialiased; }
-  main { max-width: 1320px; margin: 0 auto; padding: 22px 28px 0; }
-  header { display: grid; gap: 4px; }
-  h1 { font: 600 34px/1.05 var(--serif); margin: 0; letter-spacing: -0.01em; }
-  .lede { margin: 2px 0 0; font-size: 17px; font-weight: 500; max-width: 60em; text-wrap: pretty; }
-  .how { margin: 0; color: var(--muted); max-width: 62em; text-wrap: pretty; }
-  #legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 10px 0 0; font-size: 13.5px; }
-  #legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: opacity 0.15s; }
-  #legend i { width: 11px; height: 11px; display: inline-block; }
-  #legend.focus span:not(.on) { opacity: 0.35; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--sea); color: var(--ink); font: 400 14px/1.4 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  /* the pin tray */
-  .bar { position: sticky; top: var(--dvnav-h, 0px); z-index: 50; background: var(--sea); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0 8px; margin-top: 8px; border-bottom: 1px solid var(--line); }
-  #tray { display: flex; flex-wrap: wrap; gap: 4px 10px; min-height: 38px; align-items: flex-end; flex: 1; }
-  #tray:empty::before { content: "All pins placed."; color: var(--muted); font-size: 14px; align-self: center; }
-  #go { font: 600 14px var(--sans); color: var(--sea); background: var(--ink); border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  /* the map fills the window under the nav bar */
+  #stage { position: relative; width: 100vw; height: calc(100vh - var(--dvnav-h, 0px)); height: calc(100dvh - var(--dvnav-h, 0px)); overflow: hidden; }
+  #map { display: block; }
+  #pins { position: absolute; inset: 0; pointer-events: none; } #pins .pin { pointer-events: auto; }
+
+  /* the card */
+  #card { position: absolute; z-index: 20; top: 14px; left: 14px; width: 340px; max-height: calc(100% - 28px); overflow: auto; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  h1 { font: 600 24px/1.05 var(--serif); margin: 0; letter-spacing: -0.01em; }
+  .lede { margin: 5px 0 0; color: var(--muted); font-size: 13.5px; text-wrap: pretty; }
+  #legend { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; margin: 10px 0 0; font-size: 12px; }
+  #legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: opacity 0.15s; }
+  #legend i { width: 10px; height: 10px; display: inline-block; flex: none; }
+  #legend.focus span:not(.on) { opacity: 0.35; }
+  #tray { display: flex; flex-wrap: wrap; gap: 6px 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); min-height: 34px; align-items: flex-end; }
+  #tray:empty::before { content: "All pins placed."; color: var(--muted); font-size: 13px; align-self: center; }
+  .done #tray { display: none; }
+  .act { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  #go { font: 600 13.5px var(--sans); color: var(--sea); background: var(--ink); border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; }
   #go:disabled { opacity: 0.35; cursor: default; }
-  #score { font: 600 18px var(--serif); }
+  #score { font: 600 17px var(--serif); }
+  #results { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }
+  #results b { color: var(--ink); font-weight: 600; } #results .right b { color: var(--good); } #results .wrong b { color: var(--bad); }
+  details { margin-top: 10px; font-size: 12px; color: var(--muted); } summary { cursor: pointer; color: var(--ink); font-size: 12.5px; }
+  details p { margin: 6px 0 0; text-wrap: pretty; } details a { color: inherit; }
 
   /* pins: a red tag with a point; the point's tip (bottom centre) is the spot that counts */
   .pin { all: unset; position: relative; display: inline-block; padding-bottom: 7px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
@@ -49,42 +59,39 @@
   .pin.right { --pin: #2f8f5b; } .pin.wrong .nm { text-decoration: line-through; opacity: 0.7; font-weight: 500; }
   .done .pin { cursor: default; }
 
-  /* the map */
-  #stage { position: relative; margin-top: 12px; border-radius: 8px; background: #121c25; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.15s; }
-  #stage.armed, #stage.over { box-shadow: inset 0 0 0 1px #4a5c69; }
-  #map { display: block; }
-  #pins { position: absolute; inset: 0; pointer-events: none; } #pins .pin { pointer-events: auto; }
-  #results { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 22px; font-size: 13.5px; color: var(--muted); }
-  #results b { color: var(--ink); font-weight: 600; } #results .right b { color: var(--good); } #results .wrong b { color: var(--bad); }
-
-  footer { margin-top: 14px; padding: 8px 0 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); } footer a { color: inherit; }
   #tip { position: fixed; z-index: 1100; pointer-events: none; max-width: 280px; background: var(--paper); color: var(--paper-ink); border-radius: 6px; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
   #tip b { display: block; font: 600 16px/1.2 var(--serif); } #tip .sub { color: #56636b; display: block; margin-bottom: 5px; }
   #tip ul { list-style: none; margin: 0; padding: 0; } #tip li i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
 
   @media (max-width: 700px) {
-    main { padding: 14px 12px 0; } h1 { font-size: 28px; } .lede { font-size: 16px; } .how { font-size: 14px; }
-    #legend { font-size: 12.5px; gap: 2px 10px; } .pin .label { font-size: 12px; padding: 5px 8px; } #tray { gap: 2px 6px; }
+    #card { top: 8px; left: 8px; right: 8px; width: auto; padding: 10px 12px 10px; max-height: 46%; }
+    h1 { font-size: 20px; } .lede { display: none; }
+    #legend { font-size: 11px; gap: 0 8px; margin-top: 6px; } .done #legend { display: none; }
+    #results { max-height: 132px; overflow: auto; }
+    #tray { margin-top: 8px; padding-top: 8px; gap: 4px; } .pin .label { font-size: 12px; padding: 5px 8px; }
+    .act { margin-top: 6px; } details { margin-top: 6px; }
   }
 </style>
 </head>
 <body>
 <script src="../../shared/nav.js"></script>
-<main>
-  <header>
-    <h1>Name That Lump</h1>
-    <p class="lede">Seven continents, redrawn with made-up coastlines. All that's real is how much land each has and what grows on it. Can you tell which is which?</p>
-    <p class="how">Every hexagon is 50,000 km² of land, so a lump's size is its area. Drag each pin onto the continent it names (or tap a pin, then tap the land). Hover land to see its habitat mix.</p>
+<main id="stage">
+  <canvas id="map" role="img" aria-label="A map of seven made-up continents built from hexagons coloured by habitat"></canvas>
+  <div id="pins"></div>
+  <section id="card" aria-label="Scrambled Earth">
+    <h1>Scrambled Earth</h1>
+    <p class="lede">Seven continents with made-up coastlines. Only their area and habitats are real. Pin each one's name on it.</p>
     <div id="legend" aria-label="Habitat colours"></div>
-  </header>
-  <div class="bar">
     <div id="tray" role="group" aria-label="Continent pins to place"></div>
-    <span id="score" aria-live="polite"></span>
-    <button id="go" disabled>Check</button>
-  </div>
-  <div id="stage"><canvas id="map" role="img" aria-label="A map of seven made-up continents built from hexagons coloured by habitat"></canvas><div id="pins"></div></div>
-  <ul id="results" hidden></ul>
-  <footer>Built from day 007's equal-area squares. Habitats: <a href="https://ecoregions.appspot.com/" target="_blank" rel="noopener">RESOLVE Ecoregions 2017</a>, Dinerstein et al. (CC BY 4.0), 14 biomes folded into 9; ice sheets count as tundra &amp; ice. Continents are drawn by hand along the usual lines (the Urals, Caucasus, Suez and Panama), so areas are approximate; Oceania includes New Guinea and New Zealand. Coastlines, positions and habitat patches are random each game and mean nothing.</footer>
+    <div class="act"><span id="score" aria-live="polite"></span><button id="go" disabled>Check</button></div>
+    <ul id="results" hidden></ul>
+    <details>
+      <summary>How it works</summary>
+      <p>Every hexagon is 50,000 km² of land, so a continent's size is its area. Drag each pin onto the continent it names, or tap a pin and then tap the land. Hover land to see its habitat mix.</p>
+      <p>Built from day 007's equal-area squares. Habitats: <a href="https://ecoregions.appspot.com/" target="_blank" rel="noopener">RESOLVE Ecoregions 2017</a>, Dinerstein et al. (CC BY 4.0), 14 biomes folded into 9; ice sheets count as tundra &amp; ice. Continents are drawn by hand along the usual lines (the Urals, Caucasus, Suez and Panama), so areas are approximate; Oceania includes New Guinea and New Zealand. Coastlines, positions and habitat patches are random each game and mean nothing.</p>
+      <p>Sea monster and ship engravings by Tomaso Porcacchi (1530–1585) and Abraham Ortelius (1592).</p>
+    </details>
+  </section>
 </main>
 <div id="tip" hidden></div>
 <script src="data.js"></script>

@@ -131,8 +131,9 @@ const SHOTS = {
     viewport: [1300, 1000],
     prep: async () => {
       const T = window.__thumb;
-      document.querySelector("header").style.display = "none";
-      T.hide(".dvnav", ".bar");
+      T.hide(".dvnav", "#card");
+      await T.wait(100);
+      window.__lumps.newGame(); // lay out again without the card, so no empty patch is left where it was
       await T.wait(300);
       return T.square("#stage");
     },
