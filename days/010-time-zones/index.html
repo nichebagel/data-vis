@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thirty-Seven O’Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;1,300&family=Spectral+SC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* Look: an engraved plate printed in reverse. Hairlines on black, one small serif, small capitals for every name.
+     White is the only ink; importance is carried by its strength, never by size or colour. */
+  :root { color-scheme: dark; --ink: #fff; --soft: rgba(255, 255, 255, 0.72); --quiet: rgba(255, 255, 255, 0.58); --serif: "Spectral", Georgia, serif; --caps: "Spectral SC", "Spectral", Georgia, serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: var(--soft); font: 300 13px/1.45 var(--serif); font-variant-numeric: oldstyle-nums; -webkit-font-smoothing: antialiased; }
+  .sc { font-family: var(--caps); font-weight: 400; text-transform: lowercase; letter-spacing: 0.06em; color: var(--ink); }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 0.5px; }
+  main { position: relative; overflow: hidden; }
+  #plate { position: absolute; left: 0; top: 0; display: block; }
+
+  /* together */
+  #together { position: relative; height: calc(100vh - var(--dvnav-h, 0px)); height: calc(100svh - var(--dvnav-h, 0px)); min-height: 480px; display: flex; flex-direction: column; justify-content: space-between; padding: 26px 32px 22px; pointer-events: none; }
+  #together > * { position: relative; z-index: 2; }
+  h1 { margin: 0 0 4px; font: 400 17px/1.3 var(--caps); text-transform: lowercase; letter-spacing: 0.09em; color: var(--ink); }
+  .intro { max-width: 62ch; margin: 0; text-wrap: pretty; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; min-height: 40px; }
+  #read { margin: 0; } #read .sc { margin-right: 0.5em; }
+  #apart { pointer-events: auto; flex: none; background: none; border: 0; padding: 6px 0; cursor: pointer; font-size: 13px; border-bottom: 0.5px solid var(--quiet); }
+  #apart:hover { border-color: var(--ink); }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+  /* apart */
+  #sheet { position: relative; pointer-events: none; }
+  .cap { position: absolute; pointer-events: auto; font-size: 12px; line-height: 1.35; transition: opacity 0.2s; }
+  .cap .top { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .cap svg { flex: none; overflow: visible; }
+  .cap .off { font-size: 15px; font-weight: 300; color: var(--ink); }
+  .cap .name { display: block; font-size: 13px; line-height: 1.2; margin: 4px 0 3px; }
+  .cap .where { display: block; font-style: italic; text-wrap: pretty; }
+  .cap .own { display: block; margin-top: 3px; color: var(--quiet); }
+  footer { padding: 30px 32px 40px; color: var(--quiet); font-size: 12px; } footer p { max-width: 82ch; margin: 0 0 6px; text-wrap: pretty; }
+
+  /* the lines */
+  .z path { fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 0.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: all; cursor: pointer; transition: stroke-opacity 0.2s, fill-opacity 0.2s; }
+  .z circle { fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 0.5; stroke-dasharray: 1.5 2.5; vector-effect: non-scaling-stroke; pointer-events: all; cursor: pointer; transition: stroke-opacity 0.2s; }
+  .focus .z:not(.on) path, .focus .z:not(.on) circle { stroke-opacity: 0.28; }
+  .z.on path { fill-opacity: 0.14; stroke-width: 0.9; }
+  .dots line { stroke: #fff; stroke-width: 0.7; stroke-dasharray: 0.7 5; stroke-linecap: round; opacity: 0.5; }
+  .dots line.on { opacity: 1; stroke-width: 1.1; }
+  .dots text { fill: #fff; font: 300 11px var(--serif); font-variant-numeric: oldstyle-nums; text-anchor: middle; opacity: 0.75; }
+  .dots text.sc { text-anchor: start; font: 400 10px var(--caps); }
+  @media (max-width: 700px) {
+    #together { padding: 18px 16px 14px; } footer { padding: 24px 16px 32px; } .foot { min-height: 96px; }
+    .z path { stroke-width: 0.45; } .dots text { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+<script src="../../shared/nav.js"></script>
+<main id="main">
+  <svg id="plate" role="img" aria-label="Outlines of the world's 37 standard time zones, first joined as a map, then set out one by one"></svg>
+  <section id="together">
+    <div>
+      <h1>Thirty-Seven O’Clock</h1>
+      <p class="intro">The world keeps thirty-seven standard clocks. Dotted lines cut the Earth into the slices the sun would give them, one hour to every fifteen degrees. The white lines are what people chose instead.</p>
+    </div>
+    <div class="foot"><p id="read" aria-live="polite"></p><button id="apart" class="sc">Take them apart ↓</button></div>
+  </section>
+  <section id="sheet" aria-label="Each time zone on its own"></section>
+  <footer>
+    <p>A zone here is everywhere that shares a standard offset from <span class="sc">utc</span>, with daylight saving ignored, so clocks in places now on summer time read an hour behind. “In its own hour” is the share of a zone’s surface inside its natural slice. Every outline is drawn at one scale, with coastal waters included, which rounds off the coasts and swells small islands. Dotted rings mark zones too small to see. Xinjiang keeps two clocks, so it appears under both +6 and +8. Antarctica is left out, and the date line is unrolled: hours far ahead sit at the right edge, far behind at the left.</p>
+    <p>Borders: <a href="https://github.com/evansiroky/timezone-boundary-builder" target="_blank" rel="noopener">timezone-boundary-builder</a> 2026f, © OpenStreetMap contributors (ODbL). Offsets: <span class="sc">iana</span> time zone database, 2026f.</p>
+  </footer>
+</main>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

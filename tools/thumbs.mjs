@@ -138,6 +138,16 @@ const SHOTS = {
       return T.square("#stage");
     },
   },
+  "010-time-zones": {
+    viewport: [1500, 900],
+    prep: async () => {
+      const T = window.__thumb;
+      T.hide(".dvnav", "#together > *");
+      await T.wait(500);
+      const s = 470; // Europe, Africa and Asia
+      return { x: 690, y: 200, width: s, height: s };
+    },
+  },
 };
 
 const only = process.argv.slice(2);
