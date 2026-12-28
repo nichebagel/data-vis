@@ -148,6 +148,16 @@ const SHOTS = {
       return { x: 690, y: 200, width: s, height: s };
     },
   },
+  "011-pay-dirt": {
+    viewport: [1500, 1000],
+    prep: async () => {
+      const T = window.__thumb;
+      T.hide(".dvnav", ".lab");
+      await T.wait(500);
+      const m = document.querySelector("#map > svg").getScreenCTM(), s = 430 * m.a; // the Permian Basin and West Texas
+      return { x: m.e + 105 * m.a, y: m.f + 235 * m.d, width: s, height: s };
+    },
+  },
 };
 
 const only = process.argv.slice(2);

@@ -17,6 +17,7 @@
     { slug: "008-bioregion-bars", title: "Eight Realms" },
     { slug: "009-continent-lumps", title: "Scrambled Earth" },
     { slug: "010-time-zones", title: "Thirty-Seven O’Clock" },
+    { slug: "011-pay-dirt", title: "Pay Dirt" },
   ];
   const H = 40;
 
