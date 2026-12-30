@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninety Miles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;1,300&family=Spectral+SC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* Look: the companion plate to day 010, asked for by name. White hairlines on black, small Spectral, small capitals.
+     White is the only ink: the United States is drawn at full strength, other powers faintly, risings in dots. */
+  :root { color-scheme: dark; --ink: #fff; --soft: rgba(255, 255, 255, 0.74); --quiet: rgba(255, 255, 255, 0.6); --serif: "Spectral", Georgia, serif; --caps: "Spectral SC", "Spectral", Georgia, serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: var(--soft); font: 300 13px/1.45 var(--serif); font-variant-numeric: oldstyle-nums; -webkit-font-smoothing: antialiased; }
+  .sc, h1 { font-family: var(--caps); font-weight: 400; text-transform: lowercase; letter-spacing: 0.06em; color: var(--ink); }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 0.5px; }
+  p { margin: 0; text-wrap: pretty; }
+  h1 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; letter-spacing: 0.09em; }
+  #stage { position: relative; height: calc(100vh - var(--dvnav-h, 0px)); height: calc(100svh - var(--dvnav-h, 0px)); min-height: 600px; overflow: hidden; }
+  #plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #intro { position: absolute; left: 32px; top: 26px; width: 350px; pointer-events: none; }
+  #intro p + p { margin-top: 6px; }
+  #coast { display: block; width: 236px; margin: 12px 0 0 14px; overflow: visible; transition: opacity 0.5s; }
+  #coast.off { opacity: 0; }
+  #coast path { fill: none; stroke: var(--quiet); stroke-width: 0.8; } #coast line { stroke: #fff; stroke-width: 1; }
+  #coast text { fill: #fff; font: 400 12px var(--caps); letter-spacing: 0.05em; }
+  #foot { position: absolute; left: 32px; right: 32px; bottom: 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; pointer-events: none; }
+  #read { max-width: 68ch; min-height: 57px; display: flex; flex-direction: column; justify-content: flex-end; }
+  #read .sc { margin-right: 0.5em; font-size: 14px; } #read i { color: var(--quiet); }
+  #keys { flex: none; display: flex; gap: 22px; }
+  #keys button { pointer-events: auto; white-space: nowrap; background: none; border: 0; padding: 6px 0; cursor: pointer; font-size: 13px; border-bottom: 0.5px solid var(--quiet); }
+  #keys button:hover { border-color: var(--ink); }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+  .l { fill: none; stroke: #fff; stroke-width: 0.8; transition: opacity 0.2s, stroke-width 0.2s; }
+  .us .l { stroke-width: 1.3; } .other .l { stroke-opacity: 0.5; stroke-width: 0.7; } .rising .l { stroke-dasharray: 0.1 3.2; stroke-linecap: round; stroke-width: 1.25; }
+  .hit { fill: none; stroke: transparent; stroke-width: 13; pointer-events: stroke; cursor: pointer; }
+  .lead { stroke: #fff; stroke-opacity: 0.35; stroke-width: 0.5; }
+  text { fill: rgba(255, 255, 255, 0.85); font: 400 12px var(--caps); letter-spacing: 0.05em; }
+  .g text { text-transform: lowercase; paint-order: stroke; stroke: #000; stroke-width: 4px; stroke-linejoin: round; cursor: pointer; transition: opacity 0.2s; }
+  .cluster { fill: #fff; text-transform: lowercase; }
+  .us text { fill: #fff; } .other text { fill: rgba(255, 255, 255, 0.62); }
+  #plate.on .g { opacity: 0.28; } #plate.on .g.sel { opacity: 1; } .g { transition: opacity 0.2s; }
+  .sel .l { stroke-width: 2.2; stroke-opacity: 1; }
+  .axis line { stroke: rgba(255, 255, 255, 0.45); stroke-width: 0.6; } .axis text { fill: rgba(255, 255, 255, 0.7); font-family: var(--serif); font-weight: 300; }
+  .side { font: italic 300 13px var(--serif); letter-spacing: 0; fill: var(--quiet); }
+  #span { fill: #fff; fill-opacity: 0.85; }
+
+  footer { padding: 30px 32px 40px; color: var(--quiet); font-size: 12px; } footer p { max-width: 86ch; margin: 0 0 6px; }
+  @media (max-width: 760px) {
+    #stage { height: auto; min-height: 0; display: flex; flex-direction: column; }
+    #intro { position: static; width: auto; padding: 20px 18px 4px; }
+    #coast.off { opacity: 1; } #intro { order: -1; } #coast { width: 200px; }
+    #plate { position: static; height: 620px; flex: none; }
+    #foot { position: sticky; left: 0; right: 0; bottom: 0; flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 10px 18px 14px; background: #000; border-top: 0.5px solid rgba(255, 255, 255, 0.3); }
+    #read { min-height: 96px; justify-content: flex-start; } #keys { justify-content: space-between; gap: 12px; } #keys button { padding: 10px 0; letter-spacing: 0.03em; }
+    #stage { overflow: visible; } footer { padding: 24px 18px 40px; }
+  }
+</style>
+</head>
+<body>
+<script src="../../shared/nav.js"></script>
+<main>
+  <section id="stage">
+    <svg id="plate" role="group" aria-label="A thousand years of Cuba. Foreign powers arc above the years, Cuba’s own governments and risings below."></svg>
+    <div id="intro">
+      <h1>Ninety Miles</h1>
+      <p>A thousand years of Cuba. Every line is a stretch of time, as wide as it lasted. <span class="over">Above</span> the years are foreign powers, the United States brightest. <span class="under">Below</span> is Cuba ruling itself, its risings in dots.</p>
+      <svg id="coast" role="img" aria-label="Map of Florida and Cuba, about ninety miles apart at the closest"></svg>
+    </div>
+    <div id="foot"><div id="read" aria-live="polite"></div><div id="keys"><button id="prev" class="sc">← Earlier</button><button id="next" class="sc">Later →</button><button id="open" class="sc" aria-pressed="false">Open the last 160 years</button></div></div>
+  </section>
+  <footer>
+    <p>A short straight line marks anything that lasted under a year; its length means nothing. Taller arcs lasted longer, but only their span along the years is to scale. An arc left open at the end is still going on December 30, 2026. Raids and risings are a selection of the best documented, not a full count, and the record before 1511 comes from archaeology alone. Early dates follow the calendar each source uses.</p>
+    <p>“Foreign power” covers rule, invasion, blockade, sanctions, covert action and bases, whether or not Cuba’s government of the time agreed. Soviet troops came by invitation. The López expeditions were private.</p>
+    <p>Sources: <a href="https://www.archives.gov/milestone-documents/platt-amendment" target="_blank" rel="noopener">US National Archives</a> on the Platt Amendment; <a href="https://history.state.gov/historicaldocuments/frus1933v05/ch11subch3" target="_blank" rel="noopener">Office of the Historian</a> on 1933; <a href="https://www.cfr.org/global-conflict-tracker/conflict/u-s-confrontation-with-cuba" target="_blank" rel="noopener">Council on Foreign Relations</a>, <a href="https://www.abc.net.au/news/2026-12-28/trump-launches-a-precision-strike-against-cuba/107541404" target="_blank" rel="noopener">ABC News</a> and <a href="https://www.ohchr.org/en/press-releases/2026/02/un-experts-condemn-us-executive-order-imposing-fuel-blockade-cuba" target="_blank" rel="noopener">UN human rights experts</a> on 2026; <a href="https://en.wikipedia.org/wiki/History_of_Cuba" target="_blank" rel="noopener">Wikipedia</a> for most other dates. Coastlines: Natural Earth.</p>
+  </footer>
+</main>
+<script src="data.js"></script>
+<script src="coast.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -18,6 +18,7 @@
     { slug: "009-continent-lumps", title: "Scrambled Earth" },
     { slug: "010-time-zones", title: "Thirty-Seven O’Clock" },
     { slug: "011-pay-dirt", title: "Pay Dirt" },
+    { slug: "012-ninety-miles", title: "Ninety Miles" },
   ];
   const H = 40;
 

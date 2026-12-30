@@ -158,6 +158,16 @@ const SHOTS = {
       return { x: m.e + 105 * m.a, y: m.f + 235 * m.d, width: s, height: s };
     },
   },
+  "012-ninety-miles": {
+    viewport: [1500, 900],
+    prep: async () => {
+      const T = window.__thumb;
+      T.hide(".dvnav", "#intro", "#foot", ".side", "#plate text");
+      window.__cuba.go(true);
+      await T.wait(2600);
+      return { x: 300, y: 190, width: 480, height: 480 }; // the war with Spain to the revolution
+    },
+  },
 };
 
 const only = process.argv.slice(2);
