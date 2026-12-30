@@ -168,6 +168,16 @@ const SHOTS = {
       return { x: 300, y: 190, width: 480, height: 480 }; // the war with Spain to the revolution
     },
   },
+  "013-sweet-crude": {
+    viewport: [1500, 900],
+    prep: async () => {
+      const T = window.__thumb;
+      T.hide(".dvnav", "header", "#foot", "#plate text", ".note", ".tick", "#cur");
+      window.__crude.year(1991.9);
+      await T.wait(1500);
+      return { x: 860, y: 230, width: 480, height: 480 }; // the Soviet years going dark
+    },
+  },
 };
 
 const only = process.argv.slice(2);

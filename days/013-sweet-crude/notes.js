@@ -1,0 +1,38 @@
+// Written by hand and checked against sources on December 30, 2026; sources are in the page footer and README.md.
+//   from  trade = trade or energy cut off or opened up from outside, own = something Cuba did or lived through at home
+//   say   the date as shown, where the exact day isn’t certain or isn’t the point
+//   also  what else was going on, because a line that turns at a note was not necessarily turned by it
+window.NOTES = [
+  { at: "1868-10-10", from: "own", name: "Ten Years’ War", text: "The first war for independence from Spain begins in the east, led by a sugar planter who frees his slaves. Spain holds on.", also: "There is no yearly income figure for Cuba this early. The only line running through the war is coal." },
+  { at: "1886-10-07", from: "own", name: "Slavery ends", text: "Spain abolishes slavery in Cuba. The sugar estates turn to wage labor.", also: "Sugar was already changing. Cuba had 1,170 mills in 1881 and only about 400, much larger ones, by 1894." },
+  { at: "1894-08-27", from: "trade", name: "Sugar tariff", text: "The United States puts a 40 percent duty on sugar it had let in free since 1891. Cuba’s sales to its best customer halve within two years.", also: "War with Spain broke out in February 1895, and rebels burned cane fields to cut off Spain’s income." },
+  { at: "1898-04-21", from: "trade", name: "US blockade", text: "The US Navy blockades Cuba during the war with Spain, then the US Army governs until 1902.", also: "The jump in both freedom scores is the end of Spanish rule. Women could not vote until 1934." },
+  { at: "1903-12-27", from: "trade", name: "Sugar treaty", text: "A treaty gives Cuban sugar a lower US tariff, and US goods a lower Cuban one. The economy grows around one crop and one buyer.", also: "Peace and rebuilding after the war would have lifted income too." },
+  { at: "1920-12-01", from: "trade", name: "Sugar crash", text: "Sugar falls from about 22 cents a pound in May to around 4 by December. Cuban banks fail, and American ones take over many of the mills.", also: "It was a world price, not a policy. European beet fields were recovering from the First World War." },
+  { at: "1930-06-17", from: "trade", name: "Tariff raised", text: "The Smoot–Hawley Act raises the US duty on sugar. Cuba’s exports to the United States, $362 million in 1923, are $57 million by 1933.", also: "The whole world was in the Great Depression, and sugar prices were falling before the tariff." },
+  { at: "1934-05-09", from: "trade", name: "Sugar quota", text: "Washington swaps high tariffs for a fixed quota. Cuba is guaranteed a share of the US market, and Congress decides how big.", also: "The world was climbing out of the Depression at the same time." },
+  { at: "1952-03-10", from: "own", name: "Batista’s coup", text: "Fulgencio Batista seizes power and cancels the election. Both freedom scores fall; income hardly moves.", also: "The 1952 sugar harvest was Cuba’s largest yet, at about 7 million tons, which helps explain the bump in income." },
+  { at: "1959-01-01", from: "own", name: "Revolution", text: "Fidel Castro’s movement takes power, then nationalizes land, refineries and companies. Elections and an independent press do not return.", also: "In 1958 the United States sold Cuba about 70 percent of its imports and bought 67 percent of its exports." },
+  { at: "1960-07-06", from: "trade", name: "Quota cut", text: "After Cuba seizes US-owned oil refineries, Eisenhower cuts off the sugar quota. The Soviet Union agrees to buy the sugar instead.", also: "Unemployment was near 20 percent early in the year, before the cut." },
+  { at: "1962-02-07", from: "trade", name: "Embargo", text: "Kennedy bans nearly all trade with Cuba. The ban is still in force.", also: "Income barely dips on this chart. Soviet trade and subsidies filled the gap, so the cost of the embargo is hard to see until they stop." },
+  { at: "1970-07-26", say: "1970", from: "own", name: "Ten-million-ton harvest", text: "The whole country is sent to cut cane for a record harvest. It ends about 1.5 million tons short, and the rest of the economy suffers for it.", also: "Unemployment nearly vanishes, but much of that is people on state payrolls with little to do." },
+  { at: "1972-07-12", say: "July 1972", from: "trade", name: "Joins Comecon", text: "Cuba joins the Soviet trading bloc. By the early 1980s three quarters of its trade is with it, and nearly all its oil comes from it.", also: "Sugar prices spiked around the world in 1974." },
+  { at: "1991-12-26", from: "trade", name: "Soviet collapse", text: "Cuba’s partner disappears. Russian oil drops from 13.3 million tons in 1989 to 1.8 million in 1992, and by 1993 income per person is down by almost half.", also: "Cuba’s growth had already stalled in the late 1980s." },
+  { at: "1992-10-23", from: "trade", name: "Embargo tightened", text: "Congress bars foreign branches of US companies from trading with Cuba, and a second law in 1996 goes after foreign firms that use property Cuba seized.", also: "It came in the same months as the Soviet collapse, so the two can’t be told apart here." },
+  { at: "2000-10-30", from: "trade", name: "Venezuelan oil", text: "Hugo Chávez agrees to sell Cuba oil on easy terms, and Cuba sends doctors and advisers. The same month the US allows food sales.", also: "Tourism, money sent home by relatives and small reforms had already started a recovery." },
+  { at: "2015-07-20", from: "trade", name: "The thaw", text: "The United States and Cuba reopen embassies. Travel and some trade loosen, but the embargo stays. It lasts less than two years.", also: "Venezuela’s own economy was sinking, and with it the oil it could send." },
+  { at: "2017-06-16", from: "trade", name: "Thaw undone", text: "In his first term, Donald Trump orders much of the opening reversed. By November, new rules limit Americans’ travel and bar business with companies run by Cuba’s military.", also: "Venezuela’s economy was collapsing, which cut the oil it could send." },
+  { at: "2019-05-02", from: "trade", name: "Sanctions grow", text: "Washington lets Americans sue over property Cuba seized, a power every president since 1996 had put on hold, and goes after ships carrying Venezuelan oil.", also: "The pandemic closed Cuba to tourists the next spring, so the plunge in 2020 has at least two causes." },
+  { at: "2021-01-12", from: "trade", name: "Terror list", text: "Days before leaving office, Trump’s government puts Cuba back on the US list of state sponsors of terrorism, which makes banks wary of dealing with it. Joe Biden keeps most of the sanctions. He takes Cuba off the list in January 2025, and Trump reverses that within days.", also: "That same month Cuba merged its two currencies. Steep inflation followed, on top of the pandemic." },
+  { at: "2026-01-29", from: "trade", name: "Fuel blockade", text: "Weeks after the US captures Venezuela’s president and that oil stops, it threatens tariffs on anyone else who supplies Cuba. The grid collapses again and again.", also: "The power plants are old and were failing before this. The UN’s regional economists estimate the economy shrank 11.5 percent in 2026." },
+];
+// The outside power Cuba’s economy leaned on most. A simplification: the United States was already the main buyer of
+// Cuban sugar while Spain still ruled.
+window.PATRONS = [
+  { name: "Spain", to: 1899, ink: [112, 66, 128] },
+  { name: "United States", to: 1960.5, ink: [242, 118, 20] },
+  { name: "Soviet Union", to: 1991.9, ink: [206, 40, 24] },
+  { name: "No one", to: 2000.8, ink: [74, 78, 96] },
+  { name: "Venezuela", to: 2026.1, ink: [218, 116, 104] },
+  { name: "", to: 2027, ink: [74, 78, 96] },
+];
